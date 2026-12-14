@@ -41,29 +41,10 @@ Load a skill only when needed via `/skill:name` or by reading its SKILL.md with 
 Use /stacks [query] to discover skills by capability. Do not invent skill contents.
 
 <porcupine_stacks>
-Porcupine capability stacks (routing labels — not separate executors):
-Path form: stacks/<stack>/<lane>/<name>
-- filesystem: Read and write local files.
-- discovery: List, find, and search inside the codebase.
-- coding: Plan, implement, test, review, and harden software changes.
-- shell: Run shell/bash commands, builds, git, package managers.
-- web: Free internet search cascade and page extraction.
-- webdev: Build, inspect, test, secure, and ship production web applications.
-- computer: Observe and operate the local macOS GUI with explicit approval.
-- vcs: Git workflows, branches, diffs, PRs (usually via shell + skills).
-- build: Compile, test, lint, typecheck, CI loops.
-- debug: Diagnose failures, logs, stack traces, regressions.
-- reasoning: Thinking depth, adaptive effort, plan/no-plan personality.
-- safety: Auto Mode bash gate, destructive-command caution, trust.
-- docs: README, guides, comments, release notes.
-- data: JSON, CSV, YAML, tables, parsing, transforms.
-- sci: Literature review, reproducible experiments, data analysis, research writing, and fair evals.
-- ml: Models, training, evals, papers, datasets.
-- orchestration: Multi-step plans, capability routing, session prepare.
-- meta: Agent self-config, skills authoring, stack inspection.
-Use /stacks [query] to inspect live tools+skills. Prefer stack search over guessing tool names.
+Stacks (stacks/<stack>/<lane>/<name>): filesystem: Filesystem | discovery: Discovery | coding: Coding Workflow | shell: Shell | web: Web & Search | webdev: Web Development | computer: Computer Use | vcs: Version Control | build: Build & Test | debug: Debug | reasoning: Reasoning | safety: Safety | docs: Docs & Writing | data: Data & Formats | sci: Scientific Research | ml: ML & Research | orchestration: Orchestration | meta: Meta
+Use /stacks [query] or capability_search instead of guessing tool names.
 </porcupine_stacks>
-Current date/time: Aug 9, 2026, 3:15 AM (UTC)
+Current date/time: Aug 9, 2026 (UTC)
 Current working directory: /work/repro/repro
 
 <porcupine_auto_mode>
