@@ -55,7 +55,7 @@ describe("max thinking level", () => {
 		const darkThemeJson = JSON.parse(readFileSync(darkThemePath, "utf8")) as {
 			colors: Record<string, unknown>;
 		};
-		expect(darkThemeJson.colors.thinkingAdaptive).toBe("#00F5D4");
+		expect(darkThemeJson.colors.thinkingAdaptive).toBe("#FF7A33");
 
 		const legacyThemeJson = JSON.parse(readFileSync(darkThemePath, "utf8")) as {
 			name: string;
