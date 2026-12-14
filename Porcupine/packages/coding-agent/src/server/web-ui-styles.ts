@@ -79,7 +79,7 @@ button { cursor: pointer; transition: background-color 120ms ease, border-color 
 button:focus-visible, summary:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .shell { height: 100%; display: grid; grid-template-columns: var(--sidebar-width) minmax(0,1fr); grid-template-rows: minmax(0,1fr); }
 .sidebar { background: var(--sidebar); border-right: var(--unit) solid var(--line-soft); padding: var(--s5) var(--s3) var(--s4); display: flex; flex-direction: column; gap: var(--s5); min-height: 0; }
-.brand { display: flex; align-items: baseline; justify-content: space-between; padding: 0 var(--s2); font-size: var(--title); font-weight: 600; letter-spacing: -.03em; color: var(--accent); }
+.brand { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--s2); font-size: var(--title); font-weight: 600; letter-spacing: -.03em; color: var(--accent); }
 .edition { font-size: var(--small); color: var(--quiet); font-weight: 400; letter-spacing: 0; }
 .caption { margin: 0 var(--s2) var(--s2); color: var(--quiet); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .sessions { display: grid; gap: 2px; overflow: auto; }
@@ -108,7 +108,7 @@ button:focus-visible, summary:focus-visible, canvas:focus-visible, input:focus-v
 .label { color: var(--muted); font-size: var(--small); margin-bottom: var(--s2); }
 .message.user .label, .message.tool .label { display: none; }
 .composer-wrap { flex-shrink: 0; border: var(--unit) solid var(--line); background: var(--surface); border-radius: var(--r3); padding: var(--s3) var(--s4); box-shadow: 0 6px 24px rgb(0 0 0 / 22%); transition: border-color 140ms ease, box-shadow 140ms ease; }
-.composer-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 10px 30px rgb(0 0 0 / 32%); }
+.composer-wrap:focus-within { border-color: var(--accent); box-shadow: 0 8px 26px rgb(0 0 0 / 30%); }
 .composer { display: block; width: 100%; resize: vertical; min-height: var(--s9); max-height: 25dvh; background: transparent; border: 0; color: var(--text); outline: none; padding: var(--s1); }
 .composer::placeholder { color: var(--quiet); }
 .compose-row { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); padding-top: var(--s2); }
@@ -116,7 +116,7 @@ button:focus-visible, summary:focus-visible, canvas:focus-visible, input:focus-v
 .actions { display: flex; gap: var(--s2); }
 .send, .allow { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--r1); padding: 6px var(--s4); font-size: var(--small); font-weight: 600; }
 .send:hover:not(:disabled), .allow:hover { filter: brightness(1.08); }
-.send:disabled { opacity: .35; cursor: not-allowed; }
+.send:disabled { background: var(--surface-hover); color: var(--quiet); border: var(--unit) solid var(--line); opacity: 1; cursor: not-allowed; }
 .stop, .deny { border: var(--unit) solid var(--line); background: transparent; color: var(--muted); border-radius: var(--r1); padding: 6px var(--s3); font-size: var(--small); }
 .stop:hover, .deny:hover { color: var(--text); border-color: var(--quiet); }
 .permission { border-left: 3px solid var(--accent); border-radius: var(--r1); padding: var(--s4); background: var(--surface); }
