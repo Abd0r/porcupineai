@@ -66,7 +66,11 @@ npm test -- test/specific.test.ts # Run specific test
 ```
 packages/
   ai/           # LLM provider abstraction
-  agent/        # Agent loop and message types  
+  agent/        # Agent loop and message types
   tui/          # Terminal UI components
+  native/       # Optional Rust N-API addon (@porcupineai/native)
+  core-rs/      # porcupine-rs binary (Rust TUI + RPC bridge)
   coding-agent/ # CLI and interactive mode
 ```
+
+See [packages/native/README.md](../../native/README.md) and [packages/core-rs/README.md](../../core-rs/README.md). Set `PORCUPINE_DISABLE_NATIVE=1` to keep the TypeScript paths.
