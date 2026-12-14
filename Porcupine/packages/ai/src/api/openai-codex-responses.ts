@@ -444,11 +444,16 @@ export const stream: StreamFunction<"openai-codex-responses", OpenAICodexRespons
 						statusText: response.statusText,
 					});
 					const info = await parseErrorResponse(fakeResponse);
-					throw new Error(info.friendlyMessage || info.message);
+					const nonRetryableError = new Error(info.friendlyMessage || info.message);
+					nonRetryableError.name = "NonRetryableHttpError";
+					throw nonRetryableError;
 				} catch (error) {
 					if (error instanceof Error) {
 						if (error.name === "AbortError" || error.message === "Request was aborted") {
 							throw new Error("Request was aborted");
+						}
+						if (error.name === "NonRetryableHttpError") {
+							throw error;
 						}
 					}
 					lastError = error instanceof Error ? error : new Error(String(error));
@@ -784,10 +789,11 @@ async function* parseSSE(response: Response, signal?: AbortSignal): AsyncGenerat
 			if (done) break;
 			buffer += decoder.decode(value, { stream: true });
 
-			// Normalize CRLF (and lone CR) to LF so SSE events delimited with
-			// \r\n (allowed by RFC 8896) parse identically to \n\n. This also
-			// makes the trailing\r half of a split\r\n harmless.
-			buffer = buffer.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+			// Normalize CRLF (and lone non-trailing CR) to LF so SSE events delimited with
+			// \r\n parse identically to \n\n without turning a chunk-split \r\n into \n\n.
+			const trailingCr = buffer.endsWith("\r");
+			const toNormalize = trailingCr ? buffer.slice(0, -1) : buffer;
+			buffer = toNormalize.replace(/\r\n/g, "\n").replace(/\r/g, "\n") + (trailingCr ? "\r" : "");
 
 			let idx = buffer.indexOf("\n\n");
 			while (idx !== -1) {
@@ -1610,11 +1616,22 @@ async function parseErrorResponse(response: Response): Promise<{ message: string
 // Auth & Headers
 // ============================================================================
 
+function decodeBase64UrlToUtf8(input: string): string {
+	const normalized = input.replace(/-/g, "+").replace(/_/g, "/");
+	const padded = normalized.padEnd(normalized.length + ((4 - (normalized.length % 4)) % 4), "=");
+	const binary = atob(padded);
+	const bytes = new Uint8Array(binary.length);
+	for (let i = 0; i < binary.length; i++) {
+		bytes[i] = binary.charCodeAt(i);
+	}
+	return new TextDecoder().decode(bytes);
+}
+
 function extractAccountId(token: string): string {
 	try {
 		const parts = token.split(".");
 		if (parts.length !== 3) throw new Error("Invalid token");
-		const payload = JSON.parse(atob(parts[1]));
+		const payload = JSON.parse(decodeBase64UrlToUtf8(parts[1]));
 		const accountId = payload?.[JWT_CLAIM_PATH]?.chatgpt_account_id;
 		if (!accountId) throw new Error("No account ID in token");
 		return accountId;

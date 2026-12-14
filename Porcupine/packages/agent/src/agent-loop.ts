@@ -718,17 +718,20 @@ async function executeToolCallsParallel(
 	}
 
 	const orderedFinalizedCalls = await Promise.all(
-		finalizedCalls.map((entry) => {
-			if (typeof entry !== "function") return Promise.resolve(entry);
+		finalizedCalls.map(async (entry) => {
+			if (typeof entry !== "function") return entry;
 			if (signal?.aborted) {
 				// A tool call that was prepared but never started must not run after an
 				// abort: post-abort side effects would occur and their results would be
-				// appended as if the batch completed. Return an aborted error result.
-				return Promise.resolve({
+				// appended as if the batch completed. Emit tool_execution_end so listeners
+				// and pendingToolCalls never leak, then return an aborted error result.
+				const abortedOutcome: FinalizedToolCallOutcome = {
 					toolCall: (entry as unknown as { toolCall: AgentToolCall }).toolCall,
 					result: createErrorToolResult("Operation aborted"),
 					isError: true,
-				} satisfies FinalizedToolCallOutcome);
+				};
+				await emitToolExecutionEnd(abortedOutcome, emit);
+				return abortedOutcome;
 			}
 			return entry();
 		}),

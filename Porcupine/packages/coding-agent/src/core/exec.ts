@@ -47,18 +47,25 @@ export async function execCommand(
 		let stdout = "";
 		let stderr = "";
 		let killed = false;
+		let exited = false;
 		let timeoutId: NodeJS.Timeout | undefined;
+		let killTimerId: NodeJS.Timeout | undefined;
 
 		const killProcess = () => {
-			if (!killed) {
+			if (!killed && !exited) {
 				killed = true;
 				proc.kill("SIGTERM");
 				// Force kill after 5 seconds if SIGTERM doesn't work
-				setTimeout(() => {
-					if (!proc.killed) {
-						proc.kill("SIGKILL");
+				killTimerId = setTimeout(() => {
+					if (!exited) {
+						try {
+							proc.kill("SIGKILL");
+						} catch {
+							// Process may have exited between timer callback and kill
+						}
 					}
 				}, 5000);
+				killTimerId.unref?.();
 			}
 		};
 
@@ -90,14 +97,18 @@ export async function execCommand(
 		// held open by detached descendants.
 		waitForChildProcess(proc)
 			.then((code) => {
+				exited = true;
 				if (timeoutId) clearTimeout(timeoutId);
+				if (killTimerId) clearTimeout(killTimerId);
 				if (options?.signal) {
 					options.signal.removeEventListener("abort", killProcess);
 				}
-				resolve({ stdout, stderr, code: code ?? 0, killed });
+				resolve({ stdout, stderr, code: code ?? (killed ? 143 : 1), killed });
 			})
 			.catch((_err) => {
+				exited = true;
 				if (timeoutId) clearTimeout(timeoutId);
+				if (killTimerId) clearTimeout(killTimerId);
 				if (options?.signal) {
 					options.signal.removeEventListener("abort", killProcess);
 				}

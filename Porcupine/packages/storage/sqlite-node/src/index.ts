@@ -61,7 +61,7 @@ class NodeSqliteDatabase implements SqliteDatabase {
 	}
 
 	async transaction<T>(fn: () => Promise<T>): Promise<T> {
-		this.db.exec("BEGIN");
+		this.db.exec("BEGIN IMMEDIATE");
 		try {
 			const result = await fn();
 			this.db.exec("COMMIT");
