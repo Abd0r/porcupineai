@@ -91,11 +91,11 @@ export const APPEARANCE_STYLES = `
   border-radius: 0 !important;
   backdrop-filter: none !important;
 }
-:root[data-theme="pixel"] :is(.thinking-glyph,.worker-icon,.activity-glyph) svg * { animation-timing-function: steps(8,end); }
+:root[data-theme="pixel"] :is(.thinking-glyph,.worker-icon,.activity-glyph) svg * { animation-timing-function: steps(4,end); }
 :root[data-theme="pixel"] .sidebar { background: var(--sidebar); }
 :root[data-theme="pixel"] .session.active { background: var(--selected-bg); border-left: 3px solid var(--accent); }
-:root[data-theme="pixel"] :is(.new-session,.send,.interactive-visual > button,.followup-queue) { border: 2px solid var(--line); box-shadow: 3px 3px 0 var(--line-soft); }
-:root[data-theme="pixel"] .interactive-visual > button:active { box-shadow: 1px 1px 0 var(--line-soft); transform: translate(1px,1px); }
+:root[data-theme="pixel"] :is(.new-session,.send,.adaptive-send,.interactive-visual > button,.followup-queue) { border: 2px solid var(--line); box-shadow: 3px 3px 0 var(--line-soft); }
+:root[data-theme="pixel"] :is(.adaptive-send,.interactive-visual > button):active { box-shadow: 1px 1px 0 var(--line-soft); transform: translate(1px,1px); }
 :root[data-theme="pixel"] :is(button,input,select,textarea,summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 :root[data-theme="pixel"] .scene-controls { gap: 8px; }
 :root[data-theme="pixel"] .scene-controls :is(button,label) { border: 1px solid var(--line); background: var(--surface); }
