@@ -1,18 +1,18 @@
 /** Theme-owned colour roles. Keep colour on controls and small cues, leaving the transcript calm. */
 export const WORKBENCH_COLOUR_STYLES = `
 :root[data-theme="workbench"][data-colour-mode="dark"] {
-  --bg: #12161d; --sidebar: #171d26; --surface: #202936; --surface-hover: #293448; --canvas: #161d27;
-  --text: #edf2fa; --muted: #c3cede; --quiet: #a7b6cc; --accent: #9bbcff; --accent-ink: #101b30;
-  --line: #3d4c62; --line-soft: #293446; --elevated: #202936; --user-bg: #202e43; --selected-bg: #26374e; --selection-bg: #354c70; --code-bg: #161d27;
-  --success: #92d8b6; --warning: #e9c589; --danger: #f2a8b5; --reasoning: #9bbcff;
-  --activity-code: #8bd6c3; --activity-skill: #c7b4f4; --activity-web: #92d4ec; --activity-peer: #c5b5ee;
+  --bg: #141416; --sidebar: #18181b; --surface: #202024; --surface-hover: #28282e; --canvas: #161619;
+  --text: #f4f4f5; --muted: #c8c8d0; --quiet: #a1a1aa; --accent: #ff975c; --accent-ink: #141416;
+  --line: #34343c; --line-soft: #25252b; --elevated: #202024; --user-bg: #252120; --selected-bg: #2c2420; --selection-bg: #4a2d1c; --code-bg: #18181c;
+  --success: #86efac; --warning: #fbbf24; --danger: #fca5a5; --reasoning: #f5a677;
+  --activity-code: #86efac; --activity-skill: #d8b4fe; --activity-web: #7dd3fc; --activity-peer: #f5a677;
 }
 :root[data-theme="workbench"][data-colour-mode="light"] {
-  --bg: #fbfcff; --sidebar: #f0f3f9; --surface: #f0f4fb; --surface-hover: #e5ebf5; --canvas: #f4f7fc;
-  --text: #182439; --muted: #41536d; --quiet: #52617a; --accent: #305da1; --accent-ink: #ffffff;
-  --line: #bbc8dc; --line-soft: #dce3ef; --elevated: #ffffff; --user-bg: #eaf0fa; --selected-bg: #e2ebf9; --selection-bg: #cbdcf6; --code-bg: #f0f4fb;
-  --success: #216747; --warning: #795515; --danger: #a13148; --reasoning: #305da1;
-  --activity-code: #216653; --activity-skill: #6a469b; --activity-web: #225e7e; --activity-peer: #704b91;
+  --bg: #fafafa; --sidebar: #f4f4f5; --surface: #f1f1f3; --surface-hover: #e6e6ea; --canvas: #f8f8fa;
+  --text: #18181b; --muted: #45454e; --quiet: #52525b; --accent: #9a3412; --accent-ink: #ffffff;
+  --line: #d4d4d8; --line-soft: #e4e4e7; --elevated: #ffffff; --user-bg: #f7efe9; --selected-bg: #f3e4da; --selection-bg: #f2d2be; --code-bg: #f1f1f3;
+  --success: #166534; --warning: #854d0e; --danger: #991b1b; --reasoning: #9a3412;
+  --activity-code: #166534; --activity-skill: #6b21a8; --activity-web: #075985; --activity-peer: #9a3412;
 }
 :root[data-theme="pixel"][data-colour-mode="dark"] {
   --bg: #101225; --sidebar: #191c34; --surface: #222742; --surface-hover: #2b3050; --canvas: #15182e;
