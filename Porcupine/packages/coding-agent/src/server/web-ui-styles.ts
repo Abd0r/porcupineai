@@ -101,7 +101,7 @@ button:focus-visible, summary:focus-visible, canvas:focus-visible, input:focus-v
 .welcome p { color: var(--muted); margin: 0; }
 .feed { overflow: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--s6); padding: var(--s4) var(--s4) var(--s7); scrollbar-gutter: stable both-edges; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .feed > * { flex-shrink: 0; }
-.message { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.message { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; content-visibility: auto; contain-intrinsic-size: auto 96px; }
 .message.user { align-self: flex-end; max-width: 82%; background: var(--user-bg, var(--surface)); border: var(--unit) solid var(--line-soft); padding: 10px var(--s4); border-radius: var(--r2); }
 .message.assistant { align-self: stretch; }
 .message.tool { color: var(--quiet); font-size: var(--small); padding: 0; }

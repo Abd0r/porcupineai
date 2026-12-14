@@ -10,9 +10,9 @@ function updateSend(){ui.send.disabled=replaying||queueSubmissions.has(sessionId
 function resizeComposer(){ui.prompt.style.height='auto';ui.prompt.style.height=Math.min(ui.prompt.scrollHeight,Math.max(60,(window.visualViewport?window.visualViewport.height:innerHeight)*.25))+'px';updateSend();}
 function nearBottom(){return ui.feed.scrollHeight-ui.feed.scrollTop-ui.feed.clientHeight<100;}
 function scrollFeed(force=false){if(!replaying&&(force||followOutput))ui.feed.scrollTop=ui.feed.scrollHeight;}
-let followOutput=true,feedGesture=0;
+let followOutput=true,feedGesture=0,scrollFrame=0;
 for(const type of ['wheel','touchstart','pointerdown','keydown'])ui.feed.addEventListener(type,()=>{feedGesture++;},{passive:true});
-ui.feed.addEventListener('scroll',()=>{followOutput=nearBottom();$('jump-latest').hidden=followOutput;});
+ui.feed.addEventListener('scroll',()=>{if(scrollFrame)return;scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;followOutput=nearBottom();$('jump-latest').hidden=followOutput;});},{passive:true});
 $('jump-latest').addEventListener('click',()=>{followOutput=true;scrollFeed(true);$('jump-latest').hidden=true;});
 function setConnection(value){connected=value;ui.status.textContent=value?(streaming?'Working':'Ready'):'Disconnected';ui.status.dataset.state=value?(streaming?'working':'ready'):'offline';$('reconnect').hidden=value;ui.stop.disabled=!value;updateSend();updateControlDisabled();}
 function rememberView(){if(!sessionId)return;conversationViews.set(sessionId,{draft:ui.prompt.value,scroll:ui.feed.scrollTop,follow:followOutput});}

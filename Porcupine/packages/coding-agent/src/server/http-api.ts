@@ -32,6 +32,7 @@
 
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { brotliCompressSync, gzipSync } from "node:zlib";
 import { stripAnsi } from "../utils/ansi.ts";
 import { serveMathAsset } from "./math-assets.ts";
 import { servePdfAsset } from "./pdf-assets.ts";
@@ -43,6 +44,26 @@ import { type ContextFileStore, WorkbenchError } from "./workbench-context-files
 import type { WorkbenchProjectStore } from "./workbench-projects.ts";
 import { handleProjectRequest, readRawBody } from "./workbench-projects-api.ts";
 import { handleSessionSurfaceRequest } from "./workbench-session-api.ts";
+
+let cachedWebUiBundle: { raw: Buffer; gzip: Buffer; brotli: Buffer; etag: string } | undefined;
+
+function getWebUiBundle(): { raw: Buffer; gzip: Buffer; brotli: Buffer; etag: string } {
+	if (!cachedWebUiBundle) {
+		const raw = Buffer.from(PORCUPINE_WEB_UI, "utf8");
+		const etag = `W/"${createHash("sha256").update(raw).digest("hex").slice(0, 16)}"`;
+		cachedWebUiBundle = {
+			raw,
+			gzip: gzipSync(raw, { level: 6 }),
+			brotli: brotliCompressSync(raw),
+			etag,
+		};
+	}
+	return cachedWebUiBundle;
+}
+
+const WEB_UI_CSP =
+	"default-src 'none'; img-src blob: data:; frame-src blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; font-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+
 import type {
 	ContextSurfaces,
 	GoalPlanSurfaces,
@@ -390,17 +411,34 @@ export function createServeApi(options: ServeApiOptions): ServeApiHandle {
 			// The static workbench shell contains no session data. API requests made
 			// by the page remain behind the same bearer-token check as every client.
 			if (method === "GET" && path === "/") {
-				res.writeHead(200, {
+				const bundle = getWebUiBundle();
+				const baseHeaders: Record<string, string | number> = {
 					"content-type": "text/html; charset=utf-8",
-					"content-length": Buffer.byteLength(PORCUPINE_WEB_UI),
-					"cache-control": "no-store",
-					"content-security-policy":
-						"default-src 'none'; img-src blob: data:; frame-src blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; font-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+					etag: bundle.etag,
+					vary: "accept-encoding",
+					"cache-control": "no-cache",
+					"content-security-policy": WEB_UI_CSP,
 					"x-content-type-options": "nosniff",
 					"x-frame-options": "DENY",
 					"referrer-policy": "no-referrer",
-				});
-				res.end(PORCUPINE_WEB_UI);
+				};
+				if (req.headers["if-none-match"] === bundle.etag) {
+					res.writeHead(304, baseHeaders);
+					res.end();
+					return;
+				}
+				const acceptEncoding = String(req.headers["accept-encoding"] ?? "").toLowerCase();
+				let body = bundle.raw;
+				if (acceptEncoding.includes("br")) {
+					body = bundle.brotli;
+					baseHeaders["content-encoding"] = "br";
+				} else if (acceptEncoding.includes("gzip")) {
+					body = bundle.gzip;
+					baseHeaders["content-encoding"] = "gzip";
+				}
+				baseHeaders["content-length"] = body.length;
+				res.writeHead(200, baseHeaders);
+				res.end(body);
 				return;
 			}
 
