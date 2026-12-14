@@ -469,6 +469,10 @@ export function analyzeRmScope(
 	// `popd`) resolves the targets against the wrong directory once the shell
 	// changes cwd. We do not track the shell's effective cwd, so a cd-containing
 	// rm is conservatively never "inside the workspace" - it cannot auto-approve.
+	// Fail closed on command chaining, subshells, redirections, or newlines: a
+	// chained command like `rm -rf dist && git push --force` must never auto-approve
+	// just because `rm -rf dist` alone would be inside the workspace.
+	if (/[;&|`<>{\n]|\$\(/.test(command)) return { insideWorkspace: false };
 	if (containsDirectoryChange(command)) return { insideWorkspace: false };
 	const resolved = targets.map((target) => {
 		const expanded = expandHome(target);

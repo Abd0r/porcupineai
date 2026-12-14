@@ -204,7 +204,14 @@ class SqliteSessionBackend {
 
 	private async finishDisposal(): Promise<void> {
 		await this.operations.drain();
-		const db = this.database ?? (this.databasePromise ? await this.databasePromise : undefined);
+		let db = this.database;
+		if (!db && this.databasePromise) {
+			try {
+				db = await this.databasePromise;
+			} catch {
+				// Ignore failed open during disposal so cleanup still runs.
+			}
+		}
 		this.database = undefined;
 		this.databasePromise = undefined;
 		this.writers.clear();
@@ -254,7 +261,15 @@ class SqliteSessionBackend {
 	}
 
 	private async getDatabase(): Promise<SqliteDatabase> {
-		if (!this.databasePromise) this.databasePromise = this.openDatabase();
+		if (!this.databasePromise) {
+			const pending = this.openDatabase().catch((error) => {
+				if (this.databasePromise === pending) {
+					this.databasePromise = undefined;
+				}
+				throw error;
+			});
+			this.databasePromise = pending;
+		}
 		this.database = await this.databasePromise;
 		return this.database;
 	}

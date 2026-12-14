@@ -138,17 +138,26 @@ export class WorkbenchProjectStore {
 					this.walk(directory, files);
 					let pinned = false,
 						description = "";
+					const canonicalDir = realpathSync(directory);
 					try {
 						const pin = join(directory, ".workbench-pin");
-						if (lstatSync(pin).isFile() && realpathSync(pin) === pin && statSync(pin).size <= 8)
+						const pinStat = lstatSync(pin);
+						if (
+							pinStat.isFile() &&
+							realpathSync(pin) === join(canonicalDir, ".workbench-pin") &&
+							pinStat.size <= 8
+						)
 							pinned = readFileSync(pin, "utf8") === "true";
-					} catch {}
+					} catch {
+						// Missing or unreadable optional .workbench-pin file defaults to unpinned
+					}
 					try {
 						const readme = join(directory, "README.md");
+						const readmeStat = lstatSync(readme);
 						if (
-							lstatSync(readme).isFile() &&
-							realpathSync(readme) === readme &&
-							statSync(readme).size <= MAX_TEXT_BYTES
+							readmeStat.isFile() &&
+							realpathSync(readme) === join(canonicalDir, "README.md") &&
+							readmeStat.size <= MAX_TEXT_BYTES
 						) {
 							const content = readFileSync(readme, "utf8");
 							const objective = content.match(/^## Objective\s*\n([\s\S]*?)(?=^## |$(?![\s\S]))/im)?.[1];
@@ -156,7 +165,9 @@ export class WorkbenchProjectStore {
 								.replace(/\r\n?/g, "\n")
 								.trim();
 						}
-					} catch {}
+					} catch {
+						// Missing or unreadable optional project README defaults to empty description
+					}
 					return [
 						{
 							name: project.name,

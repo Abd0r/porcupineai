@@ -37,12 +37,43 @@ export const OAUTH_CALLBACK_TIMEOUT_MS = 5 * 60 * 1000;
 
 const redirectUrl = `http://127.0.0.1:${OAUTH_CALLBACK_PORT}${OAUTH_CALLBACK_PATH}`;
 
+function execFilePromise(cmd: string, args: string[], options: { timeout: number }): Promise<void> {
+	return new Promise<void>((resolve, reject) => {
+		let settled = false;
+		const finish = (err?: unknown) => {
+			if (settled) return;
+			settled = true;
+			if (err) reject(err);
+			else resolve();
+		};
+		try {
+			const ret: unknown = execFile(cmd, args, options, (err) => finish(err ?? undefined));
+			if (ret && typeof (ret as Promise<unknown>).then === "function") {
+				(ret as Promise<unknown>).then(
+					() => finish(),
+					(err) => finish(err),
+				);
+			}
+		} catch (err) {
+			finish(err);
+		}
+	});
+}
+
 /** Open the user's default browser to a URL (platform-appropriate). */
 async function openBrowser(url: string): Promise<void> {
+	const parsed = new URL(url);
+	if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+		throw new Error(`Refusing to open non-HTTP(S) OAuth URL protocol: ${parsed.protocol}`);
+	}
+	const safeUrl = parsed.toString();
 	const platform = process.platform;
-	const cmd = platform === "darwin" ? "open" : platform === "win32" ? "cmd" : "xdg-open";
-	const args = platform === "win32" ? ["/c", "start", "", url] : [url];
-	await execFile(cmd, args, { timeout: 10_000 });
+	if (platform === "win32") {
+		await execFilePromise("rundll32", ["url.dll,FileProtocolHandler", safeUrl], { timeout: 10_000 });
+		return;
+	}
+	const cmd = platform === "darwin" ? "open" : "xdg-open";
+	await execFilePromise(cmd, [safeUrl], { timeout: 10_000 });
 }
 
 /**
