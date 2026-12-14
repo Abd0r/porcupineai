@@ -53,14 +53,12 @@ function renderVisual(visual,callId){
   ui.welcome.hidden=true;
   const card=visualElement('section');card.className='visualization-card';
   let mounted=false;function mountComponent(){if(mounted)return;mounted=true;if(previous&&previous.card.parentNode===ui.feed){ui.feed.insertBefore(card,previous.card);previous.card.remove()}else ui.feed.append(card)}
-  card.append(visualElement('h2',visual.title),visualElement('div',visual.description||(visual.kind==='diagram'?'2D conceptual diagram':visual.kind==='chart'?'Data chart':'Interactive '+visual.kind)));
+  card.append(visualElement('h2',visual.title));
+  if(visual.description){const desc=visualElement('div');desc.className='visual-description';renderRichText(desc,visual.description);card.append(desc);}
   card.classList.add('interactive-visual');if(identity){card.dataset.componentId=identity;componentCards.set(identity,{card})}
-  if(visual.description)renderRichText(card.lastChild,visual.description);
   if(validAdaptive(visual)){renderAdaptive(card,visual,identity,mountComponent);return;}
   if(visual.kind==='quiz'){renderQuiz(card,visual,identity,mountComponent);return;}
   if(visual.kind==='question'){
-    card.lastChild.remove();
-    if(visual.description){const description=visualElement('div');renderRichText(description,visual.description);card.append(description)}
     const question=visualElement('div');renderRichText(question,visual.question);card.append(question);
     const form=visualElement('form'),group=visualElement('fieldset'),legend=visualElement('legend',visual.multiple?'Choose all that apply':'Your answer');group.append(legend);
     const inputs=[];

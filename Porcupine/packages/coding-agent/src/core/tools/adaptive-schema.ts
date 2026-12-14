@@ -8,7 +8,17 @@ const text = (max = 1000) => Type.String({ minLength: 1, maxLength: max, pattern
 const list = <T extends Parameters<typeof Type.Array>[0]>(item: T, max = 20) =>
 	Type.Array(item, { minItems: 1, maxItems: max });
 const num = Type.Number({ minimum: -1e9, maximum: 1e9 });
-const common = { title: text(100), description: Type.Optional(text(300)), componentId: Type.Optional(text(80)) };
+const common = {
+	title: text(100),
+	description: Type.Optional(text(300)),
+	componentId: Type.Optional(text(80)),
+	sendToAgent: Type.Optional(
+		Type.Boolean({
+			description: "Show a Send to agent button (default true for form, false for other adaptive kinds).",
+		}),
+	),
+	submitLabel: Type.Optional(text(40)),
+};
 const field = object({
 	label: text(80),
 	type: Type.Union([Type.Literal("text"), Type.Literal("number"), Type.Literal("choice"), Type.Literal("toggle")]),

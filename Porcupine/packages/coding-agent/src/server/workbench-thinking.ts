@@ -19,7 +19,7 @@ export const THINKING_STYLES = `
 export const THINKING_SCRIPT = `
 const MATH_NS='http://www.w3.org/2000/svg';
 const thinkingRows=new WeakMap();let thinkingSerial=0;
-function renderThinkingBody(row){if(row.renderFrame){cancelAnimationFrame(row.renderFrame);row.renderFrame=0;}if(row.renderedText===row.reasoningText)return;renderRichText(row.body,row.reasoningText||'');row.renderedText=row.reasoningText;scrollFeed();}
+function renderThinkingBody(row){if(row.renderFrame){cancelAnimationFrame(row.renderFrame);row.renderFrame=0;}if(row.renderTimer){clearTimeout(row.renderTimer);row.renderTimer=0;}if(row.renderedText===row.reasoningText)return;row.lastRenderAt=Date.now();renderRichText(row.body,row.reasoningText||'');row.renderedText=row.reasoningText;scrollFeed();}
 function thinkingGlyph(){
   return activityGlyph('reasoning');
 }
@@ -34,14 +34,14 @@ function createThinkingRow(){
   body.id='thinking-body-'+(++thinkingSerial);head.setAttribute('aria-controls',body.id);
   head.addEventListener('click',()=>{const open=head.getAttribute('aria-expanded')==='true';head.setAttribute('aria-expanded',String(!open));body.hidden=open;if(!open)renderThinkingBody(row)});
   wrap.append(head,body);
-  const row={wrap,head,glyph,label,body,caret,startedAt:Date.now(),renderFrame:0};thinkingRows.set(wrap,row);return row;
+  const row={wrap,head,glyph,label,body,caret,startedAt:Date.now(),renderFrame:0,renderTimer:0,lastRenderAt:0};thinkingRows.set(wrap,row);return row;
 }
 function startThinking(row){row.startedAt=Date.now();row.glyph.replaceChildren(thinkingGlyph());row.wrap.classList.add('thinking-live');}
-function setReasoningText(row,text){if(row.reasoningText===text)return;const first=!row.hasReasoning;row.hasReasoning=Boolean(text.trim());row.reasoningText=text;row.head.disabled=!row.hasReasoning;row.caret.hidden=row.head.disabled;if(first&&row.hasReasoning&&appearancePreferences.showReasoning){row.head.setAttribute('aria-expanded','true');row.body.hidden=false;}if(!row.body.hidden&&!row.renderFrame)row.renderFrame=requestAnimationFrame(()=>{row.renderFrame=0;if(!row.body.hidden)renderThinkingBody(row)});}
+function setReasoningText(row,text){if(row.reasoningText===text)return;const first=!row.hasReasoning;row.hasReasoning=Boolean(text.trim());row.reasoningText=text;row.head.disabled=!row.hasReasoning;row.caret.hidden=row.head.disabled;if(first&&row.hasReasoning&&appearancePreferences.showReasoning){row.head.setAttribute('aria-expanded','true');row.body.hidden=false;}if(!row.body.hidden&&!row.renderFrame&&!row.renderTimer){const elapsed=Date.now()-(row.lastRenderAt||0);const flush=()=>{row.renderFrame=0;row.renderTimer=0;if(!row.body.hidden)renderThinkingBody(row);};if(elapsed>=80){row.renderFrame=requestAnimationFrame(flush);}else{row.renderTimer=setTimeout(()=>{row.renderTimer=0;row.renderFrame=requestAnimationFrame(flush);},80-elapsed);}}}
 function stopThinking(row,seconds){
   row.wrap.classList.remove('thinking-live');
   const elapsed=Math.max(1,Math.round(seconds||((Date.now()-row.startedAt)/1000)));
-  if(row.renderFrame){cancelAnimationFrame(row.renderFrame);row.renderFrame=0;}if(!row.body.hidden)renderThinkingBody(row);
+  if(row.renderFrame){cancelAnimationFrame(row.renderFrame);row.renderFrame=0;}if(row.renderTimer){clearTimeout(row.renderTimer);row.renderTimer=0;}if(!row.body.hidden)renderThinkingBody(row);
   const hasReasoning=Boolean((row.reasoningText||'').trim());row.head.disabled=!hasReasoning;row.caret.hidden=!hasReasoning;
   row.label.textContent=(hasReasoning?'Thought for ':'Worked for ')+elapsed+' '+(elapsed===1?'second':'seconds');
 }
