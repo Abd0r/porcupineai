@@ -21,7 +21,6 @@
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { createServer, type Server } from "node:http";
-import { promisify } from "node:util";
 import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
 import type {
 	OAuthClientInformation,
@@ -38,7 +37,28 @@ export const OAUTH_CALLBACK_TIMEOUT_MS = 5 * 60 * 1000;
 
 const redirectUrl = `http://127.0.0.1:${OAUTH_CALLBACK_PORT}${OAUTH_CALLBACK_PATH}`;
 
-const execFileAsync = promisify(execFile);
+function execFilePromise(cmd: string, args: string[], options: { timeout: number }): Promise<void> {
+	return new Promise<void>((resolve, reject) => {
+		let settled = false;
+		const finish = (err?: unknown) => {
+			if (settled) return;
+			settled = true;
+			if (err) reject(err);
+			else resolve();
+		};
+		try {
+			const ret: unknown = execFile(cmd, args, options, (err) => finish(err ?? undefined));
+			if (ret && typeof (ret as Promise<unknown>).then === "function") {
+				(ret as Promise<unknown>).then(
+					() => finish(),
+					(err) => finish(err),
+				);
+			}
+		} catch (err) {
+			finish(err);
+		}
+	});
+}
 
 /** Open the user's default browser to a URL (platform-appropriate). */
 async function openBrowser(url: string): Promise<void> {
@@ -49,11 +69,11 @@ async function openBrowser(url: string): Promise<void> {
 	const safeUrl = parsed.toString();
 	const platform = process.platform;
 	if (platform === "win32") {
-		await execFileAsync("rundll32", ["url.dll,FileProtocolHandler", safeUrl], { timeout: 10_000 });
+		await execFilePromise("rundll32", ["url.dll,FileProtocolHandler", safeUrl], { timeout: 10_000 });
 		return;
 	}
 	const cmd = platform === "darwin" ? "open" : "xdg-open";
-	await execFileAsync(cmd, [safeUrl], { timeout: 10_000 });
+	await execFilePromise(cmd, [safeUrl], { timeout: 10_000 });
 }
 
 /**
