@@ -24,9 +24,9 @@ use std::time::Duration;
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const WARM_NEON_ORANGE: Color = Color::Rgb(255, 122, 51); // #FF7A33
 const SOFT_ORANGE: Color = Color::Rgb(245, 158, 108); // #F59E6C
-const TEXT_LIGHT: Color = Color::Rgb(234, 229, 223); // #EAE5DF
-const MUTED: Color = Color::Rgb(156, 148, 140); // #9C948C
-const DIM: Color = Color::Rgb(107, 101, 95); // #6B655F
+const TEXT_LIGHT: Color = Color::Rgb(236, 236, 236); // #ECECEC
+const MUTED: Color = Color::Rgb(156, 163, 175); // #9CA3AF
+const DIM: Color = Color::Rgb(107, 114, 128); // #6B7280
 
 const WORDMARK: [&str; 6] = [
     "██████╗  ██████╗ ██████╗  ██████╗██╗   ██╗██████╗ ██╗███╗   ██╗███████╗",
