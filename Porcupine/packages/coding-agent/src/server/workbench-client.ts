@@ -3,6 +3,7 @@ import { FOLLOWUP_SCRIPT } from "./workbench-followups.ts";
 export const WORKBENCH_CLIENT_SCRIPT = String.raw`
 let sessionListEpoch=0,busyRevision=0,connected=false,connectionEpoch=0,replaying=false,replayEpoch=0,pendingAssistantRender=null,renderFrame=0;
 function queueAssistantRender(node,text){pendingAssistantRender={node,text};if(!renderFrame)renderFrame=requestAnimationFrame(flushAssistantRender);}
+function cancelPendingAssistantRender(){if(renderFrame)cancelAnimationFrame(renderFrame);renderFrame=0;pendingAssistantRender=null;}
 function flushAssistantRender(){if(renderFrame)cancelAnimationFrame(renderFrame);renderFrame=0;if(!pendingAssistantRender)return;const {node,text}=pendingAssistantRender;pendingAssistantRender=null;renderRichText(node.lastChild,text);scrollFeed();}
 const conversationViews=new Map(),sessionNames=new Map();
 ${FOLLOWUP_SCRIPT}
@@ -15,10 +16,10 @@ for(const type of ['wheel','touchstart','pointerdown','keydown'])ui.feed.addEven
 ui.feed.addEventListener('scroll',()=>{if(scrollFrame)return;scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;followOutput=nearBottom();$('jump-latest').hidden=followOutput;});},{passive:true});
 $('jump-latest').addEventListener('click',()=>{followOutput=true;scrollFeed(true);$('jump-latest').hidden=true;});
 function setConnection(value){connected=value;ui.status.textContent=value?(streaming?'Working':'Ready'):'Disconnected';ui.status.dataset.state=value?(streaming?'working':'ready'):'offline';$('reconnect').hidden=value;ui.stop.disabled=!value;updateSend();updateControlDisabled();}
-function rememberView(){if(!sessionId)return;conversationViews.set(sessionId,{draft:ui.prompt.value,scroll:ui.feed.scrollTop,follow:followOutput});}
+function rememberView(){if(!sessionId)return;if(conversationViews.size>=64&&!conversationViews.has(sessionId)){const oldest=conversationViews.keys().next().value;if(oldest!==undefined)conversationViews.delete(oldest);}conversationViews.set(sessionId,{draft:ui.prompt.value,scroll:ui.feed.scrollTop,follow:followOutput});}
 function resetSessionView(id){
   replaying=false;replayEpoch=connectionEpoch;ui.feed.dataset.replaying='false';
-  flushAssistantRender();rememberView();
+  cancelPendingAssistantRender();rememberView();
   if(liveThinking){stopThinking(liveThinking);liveThinking=null;}
   renderFollowUps();canQueueFollowUps=false;clearVisuals();toolRuns.clear();streamingAssistant=null;resetActivity();
   lastContext=null;ringUi.ring.hidden=true;ringUi.fill.style.strokeDashoffset=String(RING_CIRCUMFERENCE);ringUi.tip.textContent='Context usage unavailable';

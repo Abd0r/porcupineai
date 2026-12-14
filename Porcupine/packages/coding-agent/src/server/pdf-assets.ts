@@ -24,7 +24,7 @@ export function servePdfAsset(path: string, res: ServerResponse): boolean {
 				"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src 'self' blob: data:; worker-src 'self'; connect-src 'self' blob:; img-src blob: data:; base-uri 'none'; frame-ancestors 'none'",
 		});
 		res.end(
-			`<!doctype html><html lang="en" data-theme="pixel" data-colour-mode="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF · Porcupine</title><style>${WORKBENCH_STYLES}${APPEARANCE_STYLES}${WORKBENCH_COLOUR_STYLES}${ARTIFACT_STYLES}body{padding:20px;overflow:auto;height:auto;min-height:100dvh}header{display:flex;justify-content:space-between;align-items:center;gap:16px}h1{font-size:18px;overflow-wrap:anywhere}a{color:var(--accent)}.pdf-stage{max-height:calc(100dvh - 220px)}</style><header><h1 id="pdf-title">PDF</h1><a id="pdf-download" hidden>Download original</a></header><main id="pdf-document">Loading PDF…</main><script type="module" src="/workbench/pdf/standalone.mjs"></script></html>`,
+			`<!doctype html><html lang="en" data-theme="workbench" data-colour-mode="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF · Porcupine</title><style>${WORKBENCH_STYLES}${APPEARANCE_STYLES}${WORKBENCH_COLOUR_STYLES}${ARTIFACT_STYLES}body{padding:20px;overflow:auto;height:auto;min-height:100dvh}header{display:flex;justify-content:space-between;align-items:center;gap:16px}h1{font-size:18px;overflow-wrap:anywhere}a{color:var(--accent)}.pdf-stage{max-height:calc(100dvh - 220px)}</style><header><h1 id="pdf-title">PDF</h1><a id="pdf-download" hidden>Download original</a></header><main id="pdf-document">Loading PDF…</main><script type="module" src="/workbench/pdf/standalone.mjs"></script></html>`,
 		);
 		return true;
 	}
@@ -65,7 +65,7 @@ export function servePdfAsset(path: string, res: ServerResponse): boolean {
 					? "application/wasm"
 					: "application/octet-stream",
 		"content-length": body.length,
-		"cache-control": "no-cache",
+		"cache-control": "public, max-age=86400, immutable",
 		"x-content-type-options": "nosniff",
 	});
 	res.end(body);
