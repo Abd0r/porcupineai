@@ -29,6 +29,8 @@ class ThinkingElement {
 function thinkingHarness(expand = false) {
 	const frames = new Map<number, () => void>();
 	let nextFrame = 0;
+	const timers = new Map<number, () => void>();
+	let nextTimer = 0;
 	const render = vi.fn((node: ThinkingElement, text: string) => {
 		node.textContent = text;
 	});
@@ -43,6 +45,11 @@ function thinkingHarness(expand = false) {
 			return nextFrame;
 		},
 		cancelAnimationFrame: (id: number) => frames.delete(id),
+		setTimeout: (fn: () => void) => {
+			timers.set(++nextTimer, fn);
+			return nextTimer;
+		},
+		clearTimeout: (id: number) => timers.delete(id),
 	};
 	const api = runInNewContext(
 		`${THINKING_SCRIPT}\nconst row=createThinkingRow();startThinking(row);({row,update:text=>setReasoningText(row,text),stop:()=>stopThinking(row,2)})`,

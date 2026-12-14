@@ -120,24 +120,25 @@ function renderTable(lines,artifactFactory){const table=document.createElement("
   const body=document.createElement("tbody");for(const row of rows.slice(1)){const tr=document.createElement("tr");for(const cell of row){const td=document.createElement("td");for(const node of inlineNodes(cell,artifactFactory))td.append(node);tr.append(td)}body.append(tr)}element.append(body);table.append(element);return table}
 function renderRichText(container,text,artifactFactory){
   const source=String(text);if(richTextSources.get(container)===source)return container;richTextSources.set(container,source);text=formatLearningMath(source);
-  container.replaceChildren();container.classList.add("rich");
+  const nodes=[];container.classList.add("rich");
   const lines=String(text).split("\\n");let index=0;
   while(index<lines.length){const line=lines[index];
     const fence=/^\`\`\`([\\w.+-]*)\\s*$/.exec(line);
-    if(fence){const source=[];index+=1;while(index<lines.length&&!/^\`\`\`\\s*$/.test(lines[index])){source.push(lines[index]);index+=1}index+=1;container.append(codeBlock(fence[1],source.join("\\n")));continue}
+    if(fence){const source=[];index+=1;while(index<lines.length&&!/^\`\`\`\\s*$/.test(lines[index])){source.push(lines[index]);index+=1}index+=1;nodes.push(codeBlock(fence[1],source.join("\\n")));continue}
     const trimmed=line.trimStart(),displayDelimiter=trimmed.startsWith('\\\\[')?['\\\\[','\\\\]']:trimmed.startsWith('$$')?['$$','$$']:null;
     if(displayDelimiter){
       const source=[];let current=trimmed.slice(displayDelimiter[0].length),closed=false;
       while(index<lines.length){const end=current.indexOf(displayDelimiter[1]);if(end>=0){source.push(current.slice(0,end));const trailing=current.slice(end+displayDelimiter[1].length);if(trailing.trim())lines.splice(index+1,0,trailing);index++;closed=true;break}source.push(current);index++;current=lines[index]||'';}
-      const block=document.createElement('div');block.className='math-display';block.append(closed?renderMathSafe(source.join('\\n').trim(),true):mathFallback(source.join('\\n').trim(),true));container.append(block);continue;
+      const block=document.createElement('div');block.className='math-display';block.append(closed?renderMathSafe(source.join('\\n').trim(),true):mathFallback(source.join('\\n').trim(),true));nodes.push(block);continue;
     }
-    if(/^\\s*\\|.*\\|\\s*$/.test(line)&&index+1<lines.length&&/^\\s*\\|?[\\s:-]+\\|[\\s:|-]*$/.test(lines[index+1])){const block=[];while(index<lines.length&&/^\\s*\\|/.test(lines[index])){block.push(lines[index]);index+=1}container.append(renderTable(block,artifactFactory));continue}
+    if(/^\\s*\\|.*\\|\\s*$/.test(line)&&index+1<lines.length&&/^\\s*\\|?[\\s:-]+\\|[\\s:|-]*$/.test(lines[index+1])){const block=[];while(index<lines.length&&/^\\s*\\|/.test(lines[index])){block.push(lines[index]);index+=1}nodes.push(renderTable(block,artifactFactory));continue}
     const heading=/^(#{1,4})\\s+(.*)$/.exec(line);
-    if(heading){const element=document.createElement("h3");element.className="md-heading md-h"+heading[1].length;for(const node of inlineNodes(heading[2],artifactFactory))element.append(node);container.append(element);index+=1;continue}
-    if(/^\\s*>\\s?/.test(line)){const quote=document.createElement("blockquote");const block=[];while(index<lines.length&&/^\\s*>\\s?/.test(lines[index])){block.push(lines[index].replace(/^\\s*>\\s?/,""));index+=1}for(const node of inlineNodes(block.join(" "),artifactFactory))quote.append(node);container.append(quote);continue}
-    if(/^\\s*([-*+]|\\d+[.)])\\s+/.test(line)){const ordered=/^\\s*\\d/.test(line);const list=document.createElement(ordered?"ol":"ul");while(index<lines.length&&/^\\s*([-*+]|\\d+[.)])\\s+/.test(lines[index])){const item=document.createElement("li");for(const node of inlineNodes(lines[index].replace(/^\\s*([-*+]|\\d+[.)])\\s+/,""),artifactFactory))item.append(node);list.append(item);index+=1}container.append(list);continue}
+    if(heading){const element=document.createElement("h3");element.className="md-heading md-h"+heading[1].length;for(const node of inlineNodes(heading[2],artifactFactory))element.append(node);nodes.push(element);index+=1;continue}
+    if(/^\\s*>\\s?/.test(line)){const quote=document.createElement("blockquote");const block=[];while(index<lines.length&&/^\\s*>\\s?/.test(lines[index])){block.push(lines[index].replace(/^\\s*>\\s?/,""));index+=1}for(const node of inlineNodes(block.join(" "),artifactFactory))quote.append(node);nodes.push(quote);continue}
+    if(/^\\s*([-*+]|\\d+[.)])\\s+/.test(line)){const ordered=/^\\s*\\d/.test(line);const list=document.createElement(ordered?"ol":"ul");while(index<lines.length&&/^\\s*([-*+]|\\d+[.)])\\s+/.test(lines[index])){const item=document.createElement("li");for(const node of inlineNodes(lines[index].replace(/^\\s*([-*+]|\\d+[.)])\\s+/,""),artifactFactory))item.append(node);list.append(item);index+=1}nodes.push(list);continue}
     if(!line.trim()){index+=1;continue}
-    const paragraph=[];while(index<lines.length&&lines[index].trim()&&!lines[index].trimStart().startsWith('\\\\[')&&!/^\`\`\`/.test(lines[index])&&!/^\\s*\\$\\$/.test(lines[index])&&!/^\\s*\\|/.test(lines[index])&&!/^#{1,4}\\s/.test(lines[index])&&!/^\\s*>/.test(lines[index])&&!/^\\s*([-*+]|\\d+[.)])\\s+/.test(lines[index])){paragraph.push(lines[index]);index+=1}if(!paragraph.length){paragraph.push(lines[index]);index+=1}const element=document.createElement("p");for(const node of inlineNodes(paragraph.join("\\n"),artifactFactory))element.append(node);container.append(element);
+    const paragraph=[];while(index<lines.length&&lines[index].trim()&&!lines[index].trimStart().startsWith('\\\\[')&&!/^\`\`\`/.test(lines[index])&&!/^\\s*\\$\\$/.test(lines[index])&&!/^\\s*\\|/.test(lines[index])&&!/^#{1,4}\\s/.test(lines[index])&&!/^\\s*>/.test(lines[index])&&!/^\\s*([-*+]|\\d+[.)])\\s+/.test(lines[index])){paragraph.push(lines[index]);index+=1}if(!paragraph.length){paragraph.push(lines[index]);index+=1}const element=document.createElement("p");for(const node of inlineNodes(paragraph.join("\\n"),artifactFactory))element.append(node);nodes.push(element);
   }
+  container.replaceChildren(...nodes);
   return container}
 `;

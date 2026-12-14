@@ -39,7 +39,7 @@ export function serveMathAsset(path: string, res: ServerResponse): boolean {
 	res.writeHead(200, {
 		"content-type": type,
 		"content-length": body.length,
-		"cache-control": "no-cache",
+		"cache-control": "public, max-age=86400, immutable",
 		"x-content-type-options": "nosniff",
 	});
 	res.end(body);

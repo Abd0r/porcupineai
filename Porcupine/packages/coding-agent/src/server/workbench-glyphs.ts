@@ -67,9 +67,15 @@ const glyphs: Record<string, Array<[string, string]>> = {
 		["glyph-pencil", "m9 16 1-4 6-6 2 2-6 6-3 2Z"],
 	],
 	reasoning: [
-		["glyph-halo", "M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0Z"],
-		["glyph-beam", "M12 2 13 9 20 12 13 15 12 22 11 15 4 12 11 9Z"],
-		["glyph-star", "M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z"],
+		[
+			"glyph-halo",
+			"M12 2v3.2M12 18.8V22M2 12h3.2M18.8 12H22M4.9 4.9l2.3 2.3M16.8 16.8l2.3 2.3M19.1 4.9l-2.3 2.3M7.2 16.8l-2.3 2.3",
+		],
+		[
+			"glyph-beam",
+			"M15.8 3.6l-1.1 2.7M9.3 17.7l-1.1 2.7M20.4 8.2l-2.7 1.1M6.3 14.7l-2.7 1.1M20.4 15.8l-2.7-1.1M6.3 9.3L3.6 8.2M15.8 20.4l-1.1-2.7M9.3 6.3L8.2 3.6",
+		],
+		["glyph-star", "M12 9 15 12 12 15 9 12Z"],
 	],
 };
 
@@ -89,14 +95,14 @@ export const ACTIVITY_GLYPHS_STYLES = `
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-page { animation: glyph-read 2.2s ease-in-out infinite; }
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-ink { stroke-dasharray: 32; animation: glyph-write 2.4s ease-in-out infinite; }
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-pencil { animation: glyph-edit 2s ease-in-out infinite; }
-svg[data-kind="reasoning"] { color: #79aaff; }
-:root[data-colour-mode="light"] svg[data-kind="reasoning"] { color: #356ac3; }
-.glyph-halo { opacity: .2; stroke-width: .8; }
-.glyph-beam { opacity: .65; fill: currentColor; stroke: none; transform-origin: 12px 12px; }
-.glyph-star { fill: #e0edff; stroke-width: .7; filter: drop-shadow(0 0 1.5px #79aaff); }
+svg[data-kind="reasoning"] { color: var(--reasoning, var(--accent)); }
+.glyph-halo { opacity: .45; stroke-width: 1.5; transform-origin: 12px 12px; }
+.glyph-beam { opacity: .35; stroke-width: 1.25; fill: none; transform-origin: 12px 12px; }
+.glyph-star { fill: color-mix(in srgb, var(--reasoning, var(--accent)) 45%, #ffffff); stroke-width: .9; filter: drop-shadow(0 0 2.5px var(--reasoning, var(--accent))); transform-origin: 12px 12px; }
 :root[data-colour-mode="light"] .glyph-star { fill: currentColor; }
-:is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-beam { animation: glyph-orbit 9s linear infinite; }
-:is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-star { transform-origin: 12px 12px; animation: glyph-star 3s ease-in-out infinite; }
+:is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-halo { animation: glyph-quill-fan 1.7s cubic-bezier(.22,1,.36,1) infinite; }
+:is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-beam { animation: glyph-quill-fan 1.7s cubic-bezier(.22,1,.36,1) .42s infinite; }
+:is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-star { animation: glyph-star 1.7s cubic-bezier(.22,1,.36,1) infinite; }
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) :is(.glyph-skill,.glyph-plan) { animation: glyph-blink 3s ease-in-out infinite; }
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-link { stroke-dasharray: 4 3; animation: glyph-connect 2s linear infinite; }
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-scan { animation: glyph-read 2.2s ease-in-out infinite; }
@@ -106,12 +112,22 @@ svg[data-kind="reasoning"] { color: #79aaff; }
 @keyframes glyph-send { 0% { transform: translateX(-2px); opacity: .3; } 70%,100% { transform: translateX(0); opacity: 1; } }
 @keyframes glyph-blink { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
 @keyframes glyph-search { 0%,100% { transform: translateX(-1px); } 50% { transform: translateX(1px); } }
-@keyframes glyph-orbit { to { transform: rotate(360deg); } }
+@keyframes glyph-quill-fan { 0%,100% { transform: scale(.86); opacity: .28; } 50% { transform: scale(1.1); opacity: 1; } }
 @keyframes glyph-star { 0%,100% { transform: scale(.85); opacity: .75; } 50% { transform: scale(1.15); opacity: 1; } }
 @keyframes glyph-connect { to { stroke-dashoffset: -14; } }
 @keyframes glyph-turn { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
 @keyframes glyph-read { 0%,100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(1px); } }
 @keyframes glyph-write { 0% { stroke-dashoffset: 32; opacity: .3; } 65%,100% { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes glyph-edit { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-1px,1px); } }
+:root[data-theme="pixel"] :is(.thinking-glyph,.worker-icon,.activity-glyph) svg { stroke-linecap: square; stroke-linejoin: miter; }
+:root[data-theme="pixel"] .glyph-star { filter: none; }
+:root[data-theme="pixel"] :is(.thinking-glyph,.worker-icon,.activity-glyph,.collaboration-card) svg * { animation-timing-function: steps(4,end) !important; }
+:root[data-theme="cyberpunk"] :is(.thinking-glyph,.worker-icon,.activity-glyph) svg { stroke-linecap: butt; stroke-linejoin: miter; }
+:root[data-theme="cyberpunk"] .glyph-star { filter: drop-shadow(0 0 3.5px var(--reasoning, var(--accent))); }
+:root[data-theme="cyberpunk"] :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live,.collaboration-card[data-state="running"],.collaboration-card[data-state="notice"]) svg * { animation-duration: 1.15s; animation-timing-function: steps(6,end); }
+:root[data-theme="tokyo-night"] .glyph-star { filter: drop-shadow(0 0 2px var(--reasoning, var(--accent))); }
+:root[data-theme="tokyo-night"] :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live,.collaboration-card[data-state="running"],.collaboration-card[data-state="notice"]) svg * { animation-duration: 2.4s; animation-timing-function: cubic-bezier(.4,0,.2,1); }
+:root[data-theme="static"] .glyph-star { filter: none; }
+:root[data-theme="static"] :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live,.collaboration-card[data-state="running"],.collaboration-card[data-state="notice"]) svg * { animation-name: glyph-blink; animation-duration: 2.8s; animation-timing-function: ease-in-out; }
 @media (prefers-reduced-motion: reduce) { :is(.activity-glyph,.worker-icon,.thinking-glyph) svg * { animation: none !important; } }
 `;

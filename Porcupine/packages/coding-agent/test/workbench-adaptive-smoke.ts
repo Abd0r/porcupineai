@@ -57,7 +57,7 @@ try {
 	for (const example of workspaceExamples) {
 		const result = await createVisualizeToolDefinition().execute(
 			`adaptive-${example.kind}`,
-			{ ...example, title: example.kind, componentId: example.kind } as never,
+			{ ...example, title: example.kind, componentId: example.kind, sendToAgent: true } as never,
 			undefined,
 			undefined,
 			undefined as never,

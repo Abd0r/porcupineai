@@ -15,9 +15,10 @@ function componentUserText(content){const answer=componentAnswerText(content);if
 
 function clearVisuals(){for(const item of visualObservers.values())if(item.observer)item.observer.disconnect();visualObservers.clear();for(const item of componentCards.values())if(item.dispose)item.dispose();componentCards.clear();componentAnswers.clear()}
 function observeVisual(canvas,draw,target=canvas){const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>{if(visualObservers.has(canvas))draw()}):null;visualObservers.set(canvas,{draw,observer});if(observer)observer.observe(target)}
-function redrawVisuals(){for(const item of visualObservers.values())item.draw()}
+let visualRedrawFrame=0;
+function redrawVisuals(){if(visualRedrawFrame)return;visualRedrawFrame=requestAnimationFrame(()=>{visualRedrawFrame=0;for(const item of visualObservers.values())item.draw()});}
 window.addEventListener('porcupine-theme-change',redrawVisuals);
-window.addEventListener('resize',redrawVisuals);
+window.addEventListener('resize',redrawVisuals,{passive:true});
 function plotColors(canvas){const style=window.getComputedStyle(canvas);return{text:style.getPropertyValue('--plot-text').trim(),label:style.getPropertyValue('--plot-label').trim(),grid:style.getPropertyValue('--plot-grid').trim(),axis:style.getPropertyValue('--plot-axis').trim(),accent:style.getPropertyValue('--accent').trim()}}
 function validText(value,max){return typeof value==='string'&&value.trim().length>0&&value.length<=max}
 function bounded(value,min,max){return typeof value==='number'&&Number.isFinite(value)&&value>=min&&value<=max}
@@ -52,14 +53,12 @@ function renderVisual(visual,callId){
   ui.welcome.hidden=true;
   const card=visualElement('section');card.className='visualization-card';
   let mounted=false;function mountComponent(){if(mounted)return;mounted=true;if(previous&&previous.card.parentNode===ui.feed){ui.feed.insertBefore(card,previous.card);previous.card.remove()}else ui.feed.append(card)}
-  card.append(visualElement('h2',visual.title),visualElement('div',visual.description||(visual.kind==='diagram'?'2D conceptual diagram':visual.kind==='chart'?'Data chart':'Interactive '+visual.kind)));
+  card.append(visualElement('h2',visual.title));
+  if(visual.description){const desc=visualElement('div');desc.className='visual-description';renderRichText(desc,visual.description);card.append(desc);}
   card.classList.add('interactive-visual');if(identity){card.dataset.componentId=identity;componentCards.set(identity,{card})}
-  if(visual.description)renderRichText(card.lastChild,visual.description);
   if(validAdaptive(visual)){renderAdaptive(card,visual,identity,mountComponent);return;}
   if(visual.kind==='quiz'){renderQuiz(card,visual,identity,mountComponent);return;}
   if(visual.kind==='question'){
-    card.lastChild.remove();
-    if(visual.description){const description=visualElement('div');renderRichText(description,visual.description);card.append(description)}
     const question=visualElement('div');renderRichText(question,visual.question);card.append(question);
     const form=visualElement('form'),group=visualElement('fieldset'),legend=visualElement('legend',visual.multiple?'Choose all that apply':'Your answer');group.append(legend);
     const inputs=[];
