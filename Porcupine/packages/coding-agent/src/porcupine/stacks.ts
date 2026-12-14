@@ -577,15 +577,10 @@ export function searchStacks(
 
 /** Compact one-screen stack table for system prompts (no live counts). */
 export function formatStacksCompact(): string {
-	const lines = [
-		"Porcupine capability stacks (routing labels — not separate executors):",
-		"Path form: stacks/<stack>/<lane>/<name>",
-	];
-	for (const stack of listStacks()) {
-		lines.push(`- ${stack.id}: ${stack.description}`);
-	}
-	lines.push("Use /stacks [query] to inspect live tools+skills. Prefer stack search over guessing tool names.");
-	return lines.join("\n");
+	const items = listStacks()
+		.map((stack) => `${stack.id}: ${stack.label}`)
+		.join(" | ");
+	return `Stacks (stacks/<stack>/<lane>/<name>): ${items}\nUse /stacks [query] or capability_search instead of guessing tool names.`;
 }
 
 /** Format /stacks slash output. Empty query = overview; otherwise search. */

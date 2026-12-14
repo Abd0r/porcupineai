@@ -22,8 +22,8 @@ export const USER_CHAR_LIMIT = 12_000;
  * every turn. Storage can outgrow this; the injected block is truncated with a
  * count marker and the full file stays reachable via the memory tool.
  */
-export const MEMORY_PROMPT_CHAR_LIMIT = 4_000;
-export const USER_PROMPT_CHAR_LIMIT = 3_000;
+export const MEMORY_PROMPT_CHAR_LIMIT = 2_400;
+export const USER_PROMPT_CHAR_LIMIT = 2_000;
 
 const DEFAULT_MEMORY = `# MEMORY
 
