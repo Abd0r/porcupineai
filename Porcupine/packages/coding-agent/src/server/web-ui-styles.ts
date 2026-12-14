@@ -148,6 +148,12 @@ button:focus-visible, summary:focus-visible, canvas:focus-visible, input:focus-v
 .adaptive-body form label { display: flex; flex-direction: column; gap: 6px; font-size: var(--small); color: var(--muted); }
 .adaptive-pills { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .adaptive-detail { display: flex; flex-direction: column; gap: var(--s2); padding-top: var(--s2); border-top: var(--unit) solid var(--line-soft); }
+.adaptive-progress { height: 6px; width: 100%; background: var(--bg); border: var(--unit) solid var(--line-soft); border-radius: var(--r1); overflow: hidden; }
+.adaptive-progress > span { display: block; height: 100%; background: var(--accent); transition: width var(--motion-fast) var(--motion-ease); }
+.adaptive-step-head, .adaptive-item-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); font-size: var(--small); }
+.adaptive-step-head span, .adaptive-item-head span { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
+.adaptive-item, .adaptive-flashcard { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); background: var(--bg); border: var(--unit) solid var(--line-soft); border-radius: var(--r1); }
+.adaptive-meta { margin: 0 !important; color: var(--quiet); font-size: 11px; }
 .adaptive-footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
 .adaptive-footer:has(> .adaptive-status:only-child:empty) { display: none; }
 .adaptive-status { margin: 0 !important; color: var(--quiet); font-size: var(--small); font-variant-numeric: tabular-nums; }
