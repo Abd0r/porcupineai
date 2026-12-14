@@ -70,7 +70,7 @@
 		"katex": "0.19.1",
 		"kokoro-js": "1.2.1",
 		"minimatch": "10.2.6",
-		"nodemailer": "9.0.5",
+		"nodemailer": "10.1.4",
 		"pdfjs-dist": "6.4.299",
 		"playwright": "1.62.1",
 		"proper-lockfile": "4.1.2",
