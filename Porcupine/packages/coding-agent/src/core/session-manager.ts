@@ -727,20 +727,31 @@ export function findMostRecentSession(sessionDir: string, cwd?: string): string 
 	const resolvedSessionDir = normalizePath(sessionDir);
 	const resolvedCwd = cwd ? resolvePath(cwd) : undefined;
 	try {
-		const files = readdirSync(resolvedSessionDir)
-			.filter((f) => f.endsWith(".jsonl"))
-			.map((f) => join(resolvedSessionDir, f))
-			.map((path) => ({ path, header: readSessionHeaderForDiscovery(path) }))
-			.filter(
-				(file): file is { path: string; header: SessionHeader } =>
-					file.header !== null &&
-					file.header.type !== "subagent" &&
-					(!resolvedCwd || sessionCwdMatches(getSessionHeaderCwd(file.header), resolvedCwd)),
-			)
-			.map(({ path }) => ({ path, mtime: statSync(path).mtime }))
-			.sort((a, b) => b.mtime.getTime() - a.mtime.getTime());
+		// Sort by mtime newest-first BEFORE opening files so we return on the very first
+		// valid session header (O(1) file opens in the common case instead of O(N)).
+		const candidates: Array<{ path: string; mtimeMs: number }> = [];
+		for (const file of readdirSync(resolvedSessionDir)) {
+			if (!file.endsWith(".jsonl")) continue;
+			const fullPath = join(resolvedSessionDir, file);
+			try {
+				candidates.push({ path: fullPath, mtimeMs: statSync(fullPath).mtimeMs });
+			} catch {
+				// Skip files deleted or inaccessible during directory scan
+			}
+		}
+		candidates.sort((a, b) => b.mtimeMs - a.mtimeMs);
 
-		return files[0]?.path || null;
+		for (const candidate of candidates) {
+			const header = readSessionHeaderForDiscovery(candidate.path);
+			if (
+				header !== null &&
+				header.type !== "subagent" &&
+				(!resolvedCwd || sessionCwdMatches(getSessionHeaderCwd(header), resolvedCwd))
+			) {
+				return candidate.path;
+			}
+		}
+		return null;
 	} catch {
 		// Directory access and stat races make recent-session discovery unavailable.
 		return null;
@@ -776,9 +787,32 @@ function getMessageActivityTime(entry: SessionMessageEntry): number | undefined 
 	return Number.isNaN(t) ? undefined : t;
 }
 
+interface CachedSessionInfo {
+	mtimeMs: number;
+	size: number;
+	info: SessionInfo | null;
+}
+
+const SESSION_INFO_CACHE_MAX = 512;
+const sessionInfoCache = new Map<string, CachedSessionInfo>();
+
+function cacheSessionInfo(filePath: string, mtimeMs: number, size: number, info: SessionInfo | null): void {
+	if (sessionInfoCache.size >= SESSION_INFO_CACHE_MAX && !sessionInfoCache.has(filePath)) {
+		const oldestKey = sessionInfoCache.keys().next().value;
+		if (oldestKey !== undefined) {
+			sessionInfoCache.delete(oldestKey);
+		}
+	}
+	sessionInfoCache.set(filePath, { mtimeMs, size, info });
+}
+
 async function buildSessionInfo(filePath: string): Promise<SessionInfo | null> {
 	try {
 		const stats = await stat(filePath);
+		const cached = sessionInfoCache.get(filePath);
+		if (cached && cached.mtimeMs === stats.mtimeMs && cached.size === stats.size) {
+			return cached.info;
+		}
 		let header: SessionHeader | null = null;
 		let messageCount = 0;
 		let firstMessage = "";
@@ -796,7 +830,10 @@ async function buildSessionInfo(filePath: string): Promise<SessionInfo | null> {
 			if (!entry) continue;
 
 			if (!header) {
-				if (entry.type !== "session" && entry.type !== "subagent") return null;
+				if (entry.type !== "session" && entry.type !== "subagent") {
+					cacheSessionInfo(filePath, stats.mtimeMs, stats.size, null);
+					return null;
+				}
 				header = entry;
 				continue;
 			}
@@ -843,7 +880,10 @@ async function buildSessionInfo(filePath: string): Promise<SessionInfo | null> {
 			}
 		}
 
-		if (!header) return null;
+		if (!header) {
+			cacheSessionInfo(filePath, stats.mtimeMs, stats.size, null);
+			return null;
+		}
 
 		const cwd = typeof header.cwd === "string" ? header.cwd : "";
 		const parentSessionPath = header.parentSession;
@@ -855,7 +895,7 @@ async function buildSessionInfo(filePath: string): Promise<SessionInfo | null> {
 					? new Date(headerTime)
 					: stats.mtime;
 
-		return {
+		const info: SessionInfo = {
 			path: filePath,
 			id: header.id,
 			type: header.type === "subagent" ? "subagent" : "session",
@@ -871,6 +911,8 @@ async function buildSessionInfo(filePath: string): Promise<SessionInfo | null> {
 			firstMessage: firstMessage || "(no messages)",
 			allMessagesText: allMessages.join(" "),
 		};
+		cacheSessionInfo(filePath, stats.mtimeMs, stats.size, info);
+		return info;
 	} catch {
 		return null;
 	}

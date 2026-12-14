@@ -7,7 +7,14 @@
  */
 // MUST stay first: exits with an actionable message on an unsupported Node.js
 // before the module graph below import-evaluates `undici` (see cli/node-version.ts).
+import { enableCompileCache } from "node:module";
 import "./cli/node-version.ts";
+try {
+	enableCompileCache();
+} catch {
+	// Ignore if compile cache directory is read-only or unavailable
+}
+
 import { APP_NAME, VERSION } from "./config.ts";
 import { setProductEnvironment } from "./product-environment.ts";
 
