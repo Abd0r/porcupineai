@@ -6,7 +6,7 @@ export const APPEARANCE_DIALOG = `
   <section class="settings-section" id="panel-appearance" role="tabpanel" aria-labelledby="tab-appearance" data-settings-panel="appearance">
     <h3 id="appearance-title">Appearance</h3><p>Theme and display preferences.</p>
     <div class="settings-grid">
-      <label>Theme<select id="appearance-theme"><option value="workbench">Workbench</option><option value="pixel">Pixel</option><option value="cyberpunk">Cyberpunk</option><option value="static">Static · monochrome</option><option value="tokyo-night">Tokyo Night</option></select></label>
+      <label>Theme<select id="appearance-theme"><option value="workbench">Workbench</option><option value="pixel">Pixel · Ember Neon</option><option value="cyberpunk">Cyberpunk</option><option value="static">Static · monochrome</option><option value="tokyo-night">Tokyo Night</option></select></label>
       <label>Colour mode<select id="appearance-mode"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label>
       <label>Todos panel<select id="appearance-todos-placement"><option value="side">Side</option><option value="overlay">Overlay on chat</option><option value="hidden">Hidden</option></select></label>
       <label>Subagents panel<select id="appearance-workers-placement"><option value="side">Side</option><option value="overlay">Overlay on chat</option><option value="hidden">Hidden</option></select></label>
@@ -57,18 +57,19 @@ export const APPEARANCE_STYLES = `
   --pixel-shadow: 4px 4px 0 var(--line-soft);
 }
 :root[data-theme="pixel"][data-colour-mode="dark"] {
-  --bg: #0f1020; --sidebar: #191b32; --surface: #222543; --surface-hover: #2d3157;
-  --canvas: #12142a; --line: #4a4f86; --line-soft: #2b2f52;
-  --text: #e8ecff; --muted: #b9c1e8; --quiet: #9ba4d0;
-  --accent: #7bf1a8; --accent-ink: #0f1020; --danger: #ff8a8a;
-  --plot-text: #e8ecff; --plot-label: #b8c0ea; --plot-grid: #2b2f52; --plot-axis: #6d76a8;
+  --bg: #141416; --sidebar: #18181b; --surface: #202025; --surface-hover: #292930;
+  --canvas: #16161a; --line: #52525b; --line-soft: #2e2e36;
+  --text: #f4f4f5; --muted: #c8c8d0; --quiet: #a1a1aa;
+  --accent: #ff975c; --accent-ink: #141416; --danger: #fca5a5;
+  --plot-text: #f4f4f5; --plot-label: #c8c8d0; --plot-grid: #2e2e36; --plot-axis: #71717a;
+  --pixel-shadow: 4px 4px 0 #0a0a0c;
 }
 :root[data-theme="pixel"][data-colour-mode="light"] {
-  --bg: #f4f1e8; --sidebar: #e6e1d2; --surface: #ffffff; --surface-hover: #efe9d9;
-  --canvas: #fbf8ef; --line: #2a2a2a; --line-soft: #b9b2a0;
-  --text: #1a1a1a; --muted: #4a4a4a; --quiet: #666154;
-  --accent: #196d43; --accent-ink: #ffffff; --danger: #a32626;
-  --plot-text: #1a1a1a; --plot-label: #444; --plot-grid: #cdc6b4; --plot-axis: #6a6455;
+  --bg: #f7f3eb; --sidebar: #ede6d8; --surface: #fcfaf4; --surface-hover: #eee6d6;
+  --canvas: #fcfaf4; --line: #57534e; --line-soft: #c7bfb0;
+  --text: #1c1917; --muted: #44403c; --quiet: #57534e;
+  --accent: #9a3412; --accent-ink: #ffffff; --danger: #991b1b;
+  --plot-text: #1c1917; --plot-label: #44403c; --plot-grid: #d6cfc0; --plot-axis: #78716c;
 }
 :root[data-theme="pixel"] body {
   background-image: repeating-linear-gradient(0deg, transparent 0 31px, color-mix(in srgb,var(--line-soft) 20%,transparent) 31px 32px), repeating-linear-gradient(90deg, transparent 0 31px, color-mix(in srgb,var(--line-soft) 20%,transparent) 31px 32px);
@@ -92,7 +93,7 @@ export const APPEARANCE_STYLES = `
 }
 :root[data-theme="pixel"] :is(.thinking-glyph,.worker-icon,.activity-glyph) svg * { animation-timing-function: steps(8,end); }
 :root[data-theme="pixel"] .sidebar { background: var(--sidebar); }
-:root[data-theme="pixel"] .session.active { background: rgb(128 128 128 / 18%); border-left: 2px solid var(--quiet); }
+:root[data-theme="pixel"] .session.active { background: var(--selected-bg); border-left: 3px solid var(--accent); }
 :root[data-theme="pixel"] :is(.new-session,.send,.interactive-visual > button,.followup-queue) { border: 2px solid var(--line); box-shadow: 3px 3px 0 var(--line-soft); }
 :root[data-theme="pixel"] .interactive-visual > button:active { box-shadow: 1px 1px 0 var(--line-soft); transform: translate(1px,1px); }
 :root[data-theme="pixel"] :is(button,input,select,textarea,summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
