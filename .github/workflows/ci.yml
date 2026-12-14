@@ -52,12 +52,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Setup Node.js for native parity check
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+
       - name: Test and clippy @porcupineai/native
         working-directory: Porcupine/packages/native
         run: |
           cargo test
           cargo clippy -- -D warnings
           cargo build --release
+          node scripts/copy-addon.mjs
+          node -e "const m=require('./prebuilds/linux-x64/porcupine-native.node'); if(m.visibleWidthFast('hello')!==5) process.exit(1); console.log('Native N-API verified:', Object.keys(m).length, 'exports');"
 
       - name: Test and clippy porcupine-rs (core-rs)
         working-directory: Porcupine/packages/core-rs
