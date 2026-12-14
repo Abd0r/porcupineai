@@ -111,8 +111,12 @@ const SAFE_BASH = [
 	/^\s*awk\b/,
 ];
 
+const PLAN_FENCE_UNSAFE_SHELL =
+	/[;&`\n]|\$\(|\|\||&&|\bfind\b.*\s-(?:delete|exec|execdir|ok|okdir|fprint|fprintf|fprint0|fls)\b|\bsed\b.*\s(?:-i\b|['"][^'"]*\bw\s)|\bawk\b.*\bsystem\s*\(|\bgit\s+remote\s+(?:add|set-url|remove|rm|rename|prune)\b|\bgit\s+branch\s+.*(?:-[dDmMcC]\b|--delete\b|--move\b|--copy\b)/i;
+
 export function isPlanFenceSafeBash(command: unknown): boolean {
 	if (typeof command !== "string" || !command.trim()) return false;
+	if (PLAN_FENCE_UNSAFE_SHELL.test(command)) return false;
 	if (DESTRUCTIVE_BASH.some((pattern) => pattern.test(command))) return false;
 	return SAFE_BASH.some((pattern) => pattern.test(command));
 }

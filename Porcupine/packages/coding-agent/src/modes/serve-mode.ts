@@ -18,6 +18,7 @@
  */
 
 import { randomBytes, randomUUID } from "node:crypto";
+import { isIPv4 } from "node:net";
 import { dirname } from "node:path";
 import { getAgentDir, VERSION } from "../config.ts";
 import type { AgentSession } from "../core/agent-session.ts";
@@ -67,7 +68,7 @@ export function isLoopbackHost(host: string | undefined): boolean {
 		.trim()
 		.toLowerCase()
 		.replace(/^\[|\]$/g, ""); // strip IPv6 brackets
-	return h === "localhost" || h === "::1" || h === "::" || h === "127.0.0.1" || /^127\./.test(h);
+	return h === "localhost" || h === "::1" || h === "::ffff:127.0.0.1" || (isIPv4(h) && h.startsWith("127."));
 }
 
 export function adaptSessionToServeApi(session: AgentSession, attachmentRoot = getAgentDir()): ServeApiSession {

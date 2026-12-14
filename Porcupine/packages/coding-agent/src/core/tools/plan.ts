@@ -134,12 +134,10 @@ export function createPlanToolDefinition(
 		name: "plan",
 		label: "plan",
 		description:
-			"Invoke by the exact tool name `plan` (no namespace prefix). Structured TODO list for multi-step work. action=status shows the active plan; action=create requires a distinct desired end-state goal, a bounded objective, and newline-separated steps; action=start begins a ready step; action=verify attaches evidence and moves it to verifying; action=complete finishes a verifying step (evidence required — direct completion is rejected); action=block|fail|skip|cancel marks a step. Tool calls never complete a step by themselves.",
+			"Structured TODO list (`plan`). Actions: status, create(goal, objective, newline steps), start, verify(evidence), complete(requires verify), block|fail|skip|cancel.",
 		promptSnippet: "Structured plan TODO list (create/start/verify/complete with evidence)",
 		promptGuidelines: [
-			"When creating a plan, state a distinct Goal (the desired end-state), Objective (the bounded work), and ordered steps. Do not use the objective as a substitute for the goal.",
-			"Use the plan tool for multi-step work: create milestones with dependencies, start them when ready, attach evidence with verify, then complete. Never mark a step done without evidence.",
-			"Simple single actions need no plan. For trivial chat, do not touch the plan tool.",
+			"For multi-step work, use plan with distinct goal + objective and attach evidence via verify before complete.",
 		],
 		parameters: planSchema,
 		async execute(_toolCallId, args) {

@@ -391,6 +391,16 @@ export function createServeApi(options: ServeApiOptions): ServeApiHandle {
 		} catch {
 			return false;
 		}
+		const normalizedHost = reqUrl.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+		const allowedLoopback =
+			normalizedHost === "localhost" || normalizedHost === "127.0.0.1" || normalizedHost === "::1";
+		const boundHost = (options.host ?? "127.0.0.1")
+			.trim()
+			.toLowerCase()
+			.replace(/^\[|\]$/g, "");
+		if (!allowedLoopback && normalizedHost !== boundHost) {
+			return false;
+		}
 		// Compare full origin: host includes hostname + port (default ports included
 		// by URL normalization), so scheme + host + port are all validated.
 		return originUrl.host === reqUrl.host && originUrl.hostname === reqUrl.hostname;
@@ -986,6 +996,10 @@ export function createServeApi(options: ServeApiOptions): ServeApiHandle {
 
 			json(res, 404, { error: `no route for ${method} ${path}` });
 		} catch (error) {
+			if (res.headersSent) {
+				if (!res.writableEnded) res.end();
+				return;
+			}
 			const message = error instanceof Error ? error.message : String(error);
 			// readBody rejects with a statusCode for size violations (413): honor it
 			// instead of always answering 500.

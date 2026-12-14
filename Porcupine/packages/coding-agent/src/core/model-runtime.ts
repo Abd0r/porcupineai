@@ -44,6 +44,7 @@ import {
 	resolveConfiguredModelHeaders,
 	validateExtensionProvider,
 } from "./provider-composer.ts";
+import { refreshPublicCatalogProviders, withPublicModelCatalog } from "./public-model-catalog.ts";
 import { withRemoteCatalog } from "./remote-catalog-provider.ts";
 import { RuntimeCredentials } from "./runtime-credentials.ts";
 
@@ -64,9 +65,16 @@ export interface CreateModelRuntimeOptions {
 	modelsStorePath?: string;
 	/** Allow create() to refresh model catalogs over the network. Defaults to false. */
 	allowModelNetwork?: boolean;
+	/**
+	 * When true (default outside tests when online and allowModelNetwork is not explicitly false),
+	 * kicks off a non-blocking background catalog refresh after create() returns so startup adds
+	 * 0 ms while the model list stays automatically up to date.
+	 */
+	backgroundCatalogRefresh?: boolean;
 	/** Timeout for the create-time network model refresh. */
 	modelRefreshTimeoutMs?: number;
 	catalogBaseUrl?: string;
+	modelsDevUrl?: string;
 }
 
 export interface ModelRuntimeAuthOverrides {
@@ -102,6 +110,7 @@ export class ModelRuntime implements Models {
 	private readonly extensionProviders = new Map<string, ProviderConfigInput>();
 	private readonly compositionErrors = new Map<string, string>();
 	private readonly modelsPath: string | undefined;
+	private readonly modelsStore: ModelsStore;
 	private readonly modelNetworkEnabled: boolean;
 	private config: ModelConfig;
 	private snapshot: ModelRuntimeSnapshot = {
@@ -126,6 +135,7 @@ export class ModelRuntime implements Models {
 		this.credentials = credentials;
 		this.config = config;
 		this.modelsPath = modelsPath;
+		this.modelsStore = modelsStore;
 		this.modelNetworkEnabled = modelNetworkEnabled;
 		this.defaultBuiltins = new Map(providers.map((provider) => [provider.id, provider]));
 		for (const [providerId, provider] of this.defaultBuiltins) this.builtins.set(providerId, provider);
@@ -144,13 +154,17 @@ export class ModelRuntime implements Models {
 				? new FileModelsStore(options.modelsStorePath ?? join(dirname(modelsPath), "models-store.json"))
 				: new InMemoryCodingAgentModelsStore());
 		const builtinModelDataGeneratedAt = builtinProviderCatalog.getBuiltinModelDataGeneratedAt();
-		const providers = builtinProviderCatalog
-			.builtinProviders()
-			.map((provider) =>
-				provider.id === "radius"
-					? provider
-					: withRemoteCatalog(provider, options.catalogBaseUrl, builtinModelDataGeneratedAt),
-			);
+		const resolvedCatalogBaseUrl = options.catalogBaseUrl ?? getProductEnvironment("CATALOG_BASE_URL");
+		const providers = builtinProviderCatalog.builtinProviders().map((provider) => {
+			if (provider.id === "radius") return provider;
+			if (resolvedCatalogBaseUrl) {
+				return withRemoteCatalog(provider, resolvedCatalogBaseUrl, builtinModelDataGeneratedAt);
+			}
+			return withPublicModelCatalog(provider, {
+				modelsDevUrl: options.modelsDevUrl,
+				localGeneratedAt: builtinModelDataGeneratedAt,
+			});
+		});
 		const runtime = new ModelRuntime(
 			credentials,
 			config,
@@ -170,6 +184,20 @@ export class ModelRuntime implements Models {
 			await runtime.refresh({ allowNetwork: refreshFromNetwork, signal: controller?.signal });
 		} finally {
 			if (timeout) clearTimeout(timeout);
+		}
+		const shouldBackgroundRefresh =
+			!refreshFromNetwork &&
+			runtime.modelNetworkEnabled &&
+			options.allowModelNetwork !== false &&
+			(options.backgroundCatalogRefresh ?? !process.env.VITEST);
+		if (shouldBackgroundRefresh) {
+			const bgController = new AbortController();
+			const bgTimeout = setTimeout(() => bgController.abort(), options.modelRefreshTimeoutMs ?? 15_000);
+			bgTimeout.unref?.();
+			void runtime
+				.refresh({ allowNetwork: true, signal: bgController.signal })
+				.catch(() => {})
+				.finally(() => clearTimeout(bgTimeout));
 		}
 		return runtime;
 	}
@@ -537,6 +565,11 @@ export class ModelRuntime implements Models {
 			...options,
 			allowNetwork: options.allowNetwork ?? this.modelNetworkEnabled,
 		};
+		await refreshPublicCatalogProviders(this.builtins.values(), this.modelsStore, {
+			allowNetwork: refreshOptions.allowNetwork,
+			force: refreshOptions.force,
+			signal: refreshOptions.signal,
+		});
 		// Published porcupine-ai builds before ModelsStore returned void and accepted a provider ID.
 		// The fallback keeps source-mode CLI tests working without rebuilding workspace dependencies.
 		const result = ((await this.models.refresh(refreshOptions)) as ModelsRefreshResult | undefined) ?? {

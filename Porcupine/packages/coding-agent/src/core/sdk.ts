@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { Agent, type AgentMessage, setDefaultStreamFn, type ThinkingLevel } from "@porcupineai/agent-core";
 import { clampThinkingLevel, type Message, type Model, streamSimple } from "@porcupineai/ai/compat";
 import { getAgentDir } from "../config.ts";
+import { microcompactMessages } from "../porcupine/context-microcompact.ts";
 import { resolvePath } from "../utils/paths.ts";
 import { AgentSession } from "./agent-session.ts";
 import { formatNoModelsAvailableMessage } from "./auth-guidance.ts";
@@ -385,9 +386,10 @@ export async function createAgentSession(options: CreateAgentSessionOptions = {}
 		},
 		sessionId: sessionManager.getSessionId(),
 		transformContext: async (messages) => {
+			const compacted = settingsManager.getCompactionEnabled() ? microcompactMessages(messages) : messages;
 			const runner = extensionRunnerRef.current;
-			if (!runner) return messages;
-			return runner.emitContext(messages);
+			if (!runner) return compacted;
+			return runner.emitContext(compacted);
 		},
 		steeringMode: settingsManager.getSteeringMode(),
 		followUpMode: settingsManager.getFollowUpMode(),

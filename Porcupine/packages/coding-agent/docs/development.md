@@ -20,6 +20,12 @@ Run from source:
 
 The script can be run from any directory. Porcupine keeps the caller's current working directory.
 
+## CLI boot
+
+`porcupine --version` / `-v` prints `VERSION` from `src/cli.ts` and exits before importing `main.ts`. `--help` / `-h` dynamic-imports `printHelp` only. Full boot still loads `main.ts`, then dynamic-imports the mode that actually runs (`interactive`, `print`, `rpc`, `serve`) plus one-shot paths (session picker, package/config/update, HTML export, list-models).
+
+Extension `virtualModules` (TypeBox, `@porcupineai/ai`, TUI, coding-agent barrel) live in `src/core/extensions/virtual-modules.ts` and load only when jiti needs them (Bun binary or TypeScript source). Compiled Node uses aliases and does not evaluate that module on startup.
+
 ## Forking / Rebranding
 
 Configure via `package.json`:
@@ -66,7 +72,11 @@ npm test -- test/specific.test.ts # Run specific test
 ```
 packages/
   ai/           # LLM provider abstraction
-  agent/        # Agent loop and message types  
+  agent/        # Agent loop and message types
   tui/          # Terminal UI components
+  native/       # Optional Rust N-API addon (@porcupineai/native)
+  core-rs/      # porcupine-rs binary (Rust TUI + RPC bridge)
   coding-agent/ # CLI and interactive mode
 ```
+
+See [packages/native/README.md](../../native/README.md) and [packages/core-rs/README.md](../../core-rs/README.md). Set `PORCUPINE_DISABLE_NATIVE=1` to keep the TypeScript paths.
