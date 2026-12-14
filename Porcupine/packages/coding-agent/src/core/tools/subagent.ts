@@ -213,17 +213,10 @@ export function createSubagentToolDefinition(options: SubagentToolOptions): Tool
 		name: "subagent",
 		label: "subagent",
 		description:
-			"Start a focused sub-agent in the background: fresh context window (128K–256K), the full tool stack minus agent-level tools (no sub-spawning, no GUI, no user questions), hard step budget. Returns IMMEDIATELY with an id — the main agent keeps working while the sub-agent runs. When the sub-agent finishes, its report is injected into the session INSTANTLY: steered into the running turn if you are mid-task, or a fresh turn is started if you are idle — the report lands in your context without waiting for the next user prompt. Up to subagent.maxConcurrent run at a time (default 3). Each run gets a @tag (buck/fudgy/tinker by default, or pass `name`) returned with its id. WoT (Web of Thoughts): every sub-agent carries send_message/check_messages and any running agent may message any other by @tag, including @porcupine (you); use send_to_subagent to steer a running sub-agent yourself.",
+			"Spawn a background sub-agent (fresh context, full tool stack minus GUI/sub-spawning/ask_question, step budget, maxConcurrent default 3). Returns immediately with id + @tag; report auto-injects on completion. Steer via send_to_subagent, stop via stop_subagent.",
 		promptSnippet: "Spawn an isolated sub-agent for a focused task",
 		promptGuidelines: [
-			"Use subagent for self-contained work that would otherwise pollute the main context (long research, big refactors, multi-file drafts).",
-			"Give an exact task: input paths/URLs, what to produce, and where to put results. Add notes for constraints.",
-			"subagent returns immediately and runs in the background: continue your own work, and the report is injected into your context the moment it finishes (steer if mid-turn, fresh turn if idle) — then fold the result into your work.",
-			"The sub-agent shares your cwd, permission policy, and safety gates. It cannot spawn sub-agents and cannot ask the user questions.",
-			"You can STOP a running sub-agent directly with stop_subagent (by id, or all of them) when it is stuck, off-track, or no longer needed — a stopped run reports '\u23f9 cancelled'. The user can also cancel all running sub-agents with Escape on an empty editor. Run abort always stops a runaway sub-agent at its budget.",
-			"Up to subagent.maxConcurrent sub-agents run at a time (default 3; set it in settings or just ask).",
-			"WoT: every sub-agent can message any other by @tag (and @porcupine reaches you); use send_to_subagent to steer a running sub-agent. peerGroup is an optional status label.",
-			"It runs on its own model (cheap by default, set via subagent.model).",
+			"Delegate self-contained work via subagent with exact paths/deliverables; it returns immediately and auto-injects its report on completion (verify claims & check budgetExhausted).",
 		],
 		parameters: subagentSchema,
 		async execute(

@@ -38,7 +38,9 @@ export function prepareVisualArguments(input: unknown, depth = 0): unknown {
 				try {
 					const decoded: unknown = JSON.parse(value);
 					if (Array.isArray(decoded)) value = decoded;
-				} catch {}
+				} catch {
+					// Keep original string when not valid JSON
+				}
 			}
 			return [key, prepareVisualArguments(value, depth + 1)];
 		}),

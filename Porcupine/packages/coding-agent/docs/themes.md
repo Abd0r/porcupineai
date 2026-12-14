@@ -8,6 +8,7 @@ Themes are JSON files that define colors for the TUI.
 
 - [Locations](#locations)
 - [Selecting a Theme](#selecting-a-theme)
+- [Built-in dark (Ember Neon)](#built-in-dark-ember-neon)
 - [Creating a Custom Theme](#creating-a-custom-theme)
 - [Theme Format](#theme-format)
 - [Color Tokens](#color-tokens)
@@ -38,6 +39,24 @@ Select a theme via `/settings` or in `settings.json`:
 ```
 
 On first run, porcupine detects your terminal background and defaults to `dark` or `light`.
+
+## Built-in dark (Ember Neon)
+
+The built-in `dark` theme is Ember Neon: Warm Neon Orange on crisp zinc surfaces. The startup block wordmark uses the same accent (`PORCUPINE_BLOCK_WORDMARK_COLOR` in `src/porcupine/branding.ts`).
+
+| Role | Token / var | Hex |
+|---|---|---|
+| Accent, wordmark, thinking xhigh / adaptive | `warmNeonOrange` | `#FF7A33` |
+| Borders, links, inline code | `softApricot` | `#F59E6C` |
+| Headings, thinking max | `warmAmber` | `#FBBF24` |
+| Success, diff added | `mintGreen` | `#7EE787` |
+| Error, diff removed | `coralRed` | `#F87171` |
+| Text | `crispWhite` | `#ECECEC` |
+| Muted text | `neutralGray` | `#9CA3AF` |
+| Dim text | `dimGray` | `#6B7280` |
+| Surfaces | `pageBg` / `cardBg` | `#141416` / `#1C1C1F` |
+
+Source: [dark.json](../src/modes/interactive/theme/dark.json). The `light` theme is unchanged.
 
 ## Creating a Custom Theme
 

@@ -376,7 +376,6 @@ export async function runSubagent(options: SubagentOptions): Promise<SubagentRes
 				} else {
 					await agent.prompt(compactedContext);
 				}
-				llmRetries = 0;
 			} catch (error) {
 				const text = error instanceof Error ? error.message : String(error);
 				if (!aborted && !budgetHit && isTransientLlmError(text) && llmRetries < MAX_LLM_RETRIES) {
@@ -402,8 +401,10 @@ export async function runSubagent(options: SubagentOptions): Promise<SubagentRes
 					await retrySleep(1500 * llmRetries);
 					continue;
 				}
+				llmRetries = 0;
 				break;
 			}
+			llmRetries = 0;
 			// This segment ended because the context threshold was crossed:
 			// summarize it, retain the recent tail, and resume the same task.
 			const segment = agent.state.messages;

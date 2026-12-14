@@ -2,6 +2,7 @@
  * Shared diff computation utilities for the edit and similar tools.
  */
 
+import { loadNativeBinding } from "@porcupineai/native";
 import * as Diff from "diff";
 import { constants } from "fs";
 import { access, readFile } from "fs/promises";
@@ -406,6 +407,11 @@ export function generateDiffString(
 	newContent: string,
 	contextLines = 4,
 ): { diff: string; firstChangedLine: number | undefined } {
+	const native = loadNativeBinding();
+	if (native) {
+		const res = native.generateDiffString(oldContent, newContent, contextLines);
+		return { diff: res.diff, firstChangedLine: res.firstChangedLine };
+	}
 	const parts = Diff.diffLines(oldContent, newContent);
 	const output: string[] = [];
 

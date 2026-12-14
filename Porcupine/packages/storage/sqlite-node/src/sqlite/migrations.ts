@@ -45,6 +45,10 @@ export async function applyMigrations(db: SqliteDatabase): Promise<void> {
 	for (const migration of migrations) {
 		if (applied.has(migration.id)) continue;
 		await db.transaction(async () => {
+			const existing = await db
+				.prepare("SELECT 1 AS ok FROM migrations WHERE id = ?")
+				.get<{ ok: number }>(migration.id);
+			if (existing) return;
 			await db.exec(migration.sql);
 			await db
 				.prepare("INSERT INTO migrations (id, applied_at) VALUES (?, ?)")
