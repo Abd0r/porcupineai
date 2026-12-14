@@ -845,10 +845,14 @@ async function* parseSSE(response: Response, signal?: AbortSignal): AsyncGenerat
 		signal?.removeEventListener("abort", onAbort);
 		try {
 			await reader.cancel();
-		} catch {}
+		} catch {
+			// Stream reader may already be closed/errored during cleanup
+		}
 		try {
 			reader.releaseLock();
-		} catch {}
+		} catch {
+			// Lock may already be released
+		}
 	}
 }
 
@@ -1050,7 +1054,9 @@ function isWebSocketSessionExpired(entry: CachedWebSocketConnection): boolean {
 function closeWebSocketSilently(socket: WebSocketLike, code = 1000, reason = "done"): void {
 	try {
 		socket.close(code, reason);
-	} catch {}
+	} catch {
+		// Socket may already be closing or closed
+	}
 }
 
 function scheduleSessionWebSocketExpiry(sessionId: string, accountId: string, entry: CachedWebSocketConnection): void {
@@ -1599,7 +1605,9 @@ async function parseErrorResponse(response: Response): Promise<{ message: string
 			}
 			message = err.message || friendlyMessage || message;
 		}
-	} catch {}
+	} catch {
+		// Error body was not JSON; preserve raw fallback message
+	}
 
 	return { message, friendlyMessage };
 }

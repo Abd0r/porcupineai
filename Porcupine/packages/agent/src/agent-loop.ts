@@ -302,7 +302,9 @@ function emitLoopFailure(
 	} satisfies AgentMessage;
 	try {
 		stream.push({ type: "agent_end", messages: [failureMessage] });
-	} catch {}
+	} catch {
+		// Stream may already be closed; proceed to finalize stream.end()
+	}
 	stream.end([failureMessage]);
 }
 
