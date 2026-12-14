@@ -15,8 +15,8 @@
     "selectedBg": "#33251D",
     "userMsgBg": "#24201D",
     "toolPendingBg": "#211D1A",
-    "toolSuccessBg": "#1B2920",
-    "toolErrorBg": "#331D1D",
+    "toolSuccessBg": "#1F1C1A",
+    "toolErrorBg": "#2F1D1D",
     "customMsgBg": "#26201D"
   },
   "colors": {
