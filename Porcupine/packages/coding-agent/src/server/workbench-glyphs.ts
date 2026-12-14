@@ -103,16 +103,6 @@ svg[data-kind="reasoning"] { color: var(--reasoning, var(--accent)); }
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-halo { animation: glyph-quill-fan 1.7s cubic-bezier(.22,1,.36,1) infinite; }
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-beam { animation: glyph-quill-fan 1.7s cubic-bezier(.22,1,.36,1) .42s infinite; }
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-star { animation: glyph-star 1.7s cubic-bezier(.22,1,.36,1) infinite; }
-:root[data-theme="pixel"] :is(.thinking-glyph,.worker-icon,.activity-glyph) svg { stroke-linecap: square; stroke-linejoin: miter; }
-:root[data-theme="pixel"] .glyph-star { filter: none; }
-:root[data-theme="pixel"] :is(.thinking-glyph,.worker-icon,.activity-glyph) svg * { animation-timing-function: steps(4,end) !important; }
-:root[data-theme="cyberpunk"] :is(.thinking-glyph,.worker-icon,.activity-glyph) svg { stroke-linecap: butt; stroke-linejoin: miter; }
-:root[data-theme="cyberpunk"] .glyph-star { filter: drop-shadow(0 0 3.5px var(--reasoning, var(--accent))); }
-:root[data-theme="cyberpunk"] :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) :is(.glyph-halo,.glyph-beam,.glyph-star) { animation-duration: 1.15s; animation-timing-function: steps(6,end); }
-:root[data-theme="tokyo-night"] .glyph-star { filter: drop-shadow(0 0 2px var(--reasoning, var(--accent))); }
-:root[data-theme="tokyo-night"] :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) svg * { animation-duration: 2.4s; animation-timing-function: cubic-bezier(.4,0,.2,1); }
-:root[data-theme="static"] .glyph-star { filter: none; }
-:root[data-theme="static"] :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) svg * { animation-name: glyph-blink; animation-duration: 2.8s; animation-timing-function: ease-in-out; }
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) :is(.glyph-skill,.glyph-plan) { animation: glyph-blink 3s ease-in-out infinite; }
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-link { stroke-dasharray: 4 3; animation: glyph-connect 2s linear infinite; }
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-scan { animation: glyph-read 2.2s ease-in-out infinite; }
@@ -129,5 +119,15 @@ svg[data-kind="reasoning"] { color: var(--reasoning, var(--accent)); }
 @keyframes glyph-read { 0%,100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(1px); } }
 @keyframes glyph-write { 0% { stroke-dashoffset: 32; opacity: .3; } 65%,100% { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes glyph-edit { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-1px,1px); } }
+:root[data-theme="pixel"] :is(.thinking-glyph,.worker-icon,.activity-glyph) svg { stroke-linecap: square; stroke-linejoin: miter; }
+:root[data-theme="pixel"] .glyph-star { filter: none; }
+:root[data-theme="pixel"] :is(.thinking-glyph,.worker-icon,.activity-glyph,.collaboration-card) svg * { animation-timing-function: steps(4,end) !important; }
+:root[data-theme="cyberpunk"] :is(.thinking-glyph,.worker-icon,.activity-glyph) svg { stroke-linecap: butt; stroke-linejoin: miter; }
+:root[data-theme="cyberpunk"] .glyph-star { filter: drop-shadow(0 0 3.5px var(--reasoning, var(--accent))); }
+:root[data-theme="cyberpunk"] :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live,.collaboration-card[data-state="running"],.collaboration-card[data-state="notice"]) svg * { animation-duration: 1.15s; animation-timing-function: steps(6,end); }
+:root[data-theme="tokyo-night"] .glyph-star { filter: drop-shadow(0 0 2px var(--reasoning, var(--accent))); }
+:root[data-theme="tokyo-night"] :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live,.collaboration-card[data-state="running"],.collaboration-card[data-state="notice"]) svg * { animation-duration: 2.4s; animation-timing-function: cubic-bezier(.4,0,.2,1); }
+:root[data-theme="static"] .glyph-star { filter: none; }
+:root[data-theme="static"] :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live,.collaboration-card[data-state="running"],.collaboration-card[data-state="notice"]) svg * { animation-name: glyph-blink; animation-duration: 2.8s; animation-timing-function: ease-in-out; }
 @media (prefers-reduced-motion: reduce) { :is(.activity-glyph,.worker-icon,.thinking-glyph) svg * { animation: none !important; } }
 `;

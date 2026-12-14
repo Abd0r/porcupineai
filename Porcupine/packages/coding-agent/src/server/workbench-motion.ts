@@ -1,6 +1,11 @@
 /** Motion expresses state changes, never fabricated work or interpolated measurements. */
 export const WORKBENCH_MOTION_STYLES = `
 :root { --motion-fast: 120ms; --motion-normal: 200ms; --motion-ease: cubic-bezier(.2,.7,.2,1); --motion-distance: 6px; }
+:root[data-theme="pixel"] { --motion-fast: 90ms; --motion-normal: 160ms; --motion-ease: steps(4,end); --motion-distance: 4px; }
+:root[data-theme="cyberpunk"] { --motion-fast: 80ms; --motion-normal: 130ms; --motion-ease: steps(5,end); --motion-distance: 5px; }
+:root[data-theme="tokyo-night"] { --motion-fast: 150ms; --motion-normal: 260ms; --motion-ease: cubic-bezier(.4,0,.2,1); --motion-distance: 5px; }
+:root[data-theme="static"] { --motion-fast: 0ms; --motion-normal: 0ms; --motion-ease: linear; --motion-distance: 0px; }
+:root[data-theme="static"] :is(.message,.visualization-card,.permission,.brand-symbol path,.tool-activity[data-state="done"] .activity-glyph path) { animation: none !important; }
 body, .sidebar, .composer-wrap { transition: background-color var(--motion-normal) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease); }
 button, select, summary { transition: color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease); }
 .message, .visualization-card, .permission { animation: workbench-enter var(--motion-normal) var(--motion-ease) both; }
