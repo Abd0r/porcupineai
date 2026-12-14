@@ -1,6 +1,6 @@
 {
 	"name": "@porcupineai/native",
-	"version": "0.1.80",
+	"version": "0.1.81",
 	"description": "Native Rust acceleration core for Porcupine with automatic TypeScript fallback",
 	"type": "module",
 	"main": "./dist/index.js",

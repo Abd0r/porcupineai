@@ -1,6 +1,6 @@
 {
 	"name": "@porcupineai/porcupineai",
-	"version": "0.1.80",
+	"version": "0.1.81",
 	"description": "Porcupine \u2014 a terminal AI agent that plans, acts inside explicit permission modes, and verifies its work. The whole Porcupine codebase ships as one package.",
 	"license": "MIT",
 	"keywords": [
@@ -52,11 +52,11 @@
 		"partial-json": "0.1.7",
 		"get-east-asian-width": "1.6.0",
 		"marked": "18.0.5",
-		"@porcupineai/ai": "^0.1.65",
-		"@porcupineai/agent-core": "^0.1.65",
-		"@porcupineai/client": "^0.1.65",
-		"@porcupineai/protocol": "^0.1.65",
-		"@porcupineai/tui": "^0.1.65"
+		"@porcupineai/ai": "^0.1.81",
+		"@porcupineai/agent-core": "^0.1.81",
+		"@porcupineai/client": "^0.1.81",
+		"@porcupineai/protocol": "^0.1.81",
+		"@porcupineai/tui": "^0.1.81"
 	},
 	"bundleDependencies": [
 		"@porcupineai/ai",
