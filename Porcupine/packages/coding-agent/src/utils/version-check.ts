@@ -1,8 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
 import { compare, valid } from "semver";
-import { getPackageDir } from "../config.ts";
+import { getAgentDir, getPackageDir } from "../config.ts";
 import { getProductEnvironment } from "../product-environment.ts";
 import { getPorcupineUserAgent } from "./porcupine-user-agent.ts";
 
@@ -51,7 +50,7 @@ function cachePath(): string {
 	// Overridable so tests (and power users) can isolate or disable the cache.
 	const override = process.env.PORCUPINE_UPDATE_CACHE_PATH;
 	if (override) return override;
-	return join(homedir(), ".porcupine", "agent", "version-cache.json");
+	return join(getAgentDir(), "version-cache.json");
 }
 
 function readCache(): VersionCacheEntry | undefined {

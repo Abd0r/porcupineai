@@ -79,6 +79,7 @@ For the full first-run flow, see [Quickstart](quickstart.md).
 ## Reference
 
 - [Environment variables](environment-variables.md) - Porcupine process configuration and session metadata available to bash tools.
+- [Native acceleration](../../native/README.md) - optional Rust N-API addon (`@porcupineai/native`) with TypeScript fallback; `porcupine-rs` is documented in [packages/core-rs/README.md](../../core-rs/README.md).
 - [Session format](session-format.md) - JSONL session file format, entry types, and SessionManager API.
 
 ## Platform setup

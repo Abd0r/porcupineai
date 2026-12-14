@@ -105,7 +105,14 @@ function decodeJwt(token: string): JwtPayload | null {
 		const parts = token.split(".");
 		if (parts.length !== 3) return null;
 		const payload = parts[1] ?? "";
-		const decoded = atob(payload);
+		const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
+		const padded = normalized.padEnd(normalized.length + ((4 - (normalized.length % 4)) % 4), "=");
+		const binary = atob(padded);
+		const bytes = new Uint8Array(binary.length);
+		for (let i = 0; i < binary.length; i++) {
+			bytes[i] = binary.charCodeAt(i);
+		}
+		const decoded = new TextDecoder().decode(bytes);
 		return JSON.parse(decoded) as JwtPayload;
 	} catch {
 		return null;

@@ -1,4 +1,5 @@
 import type { AgentTool } from "@porcupineai/agent-core";
+import { compactToolSchema } from "../../porcupine/compact-tool-schema.ts";
 import type { ExtensionContext, ToolDefinition } from "../extensions/types.ts";
 
 /** Wrap a ToolDefinition into an AgentTool for the core runtime. */
@@ -10,7 +11,7 @@ export function wrapToolDefinition<TDetails = unknown>(
 		name: definition.name,
 		label: definition.label,
 		description: definition.description,
-		parameters: definition.parameters,
+		parameters: compactToolSchema(definition.parameters),
 		constrainedSampling: definition.constrainedSampling,
 		prepareArguments: definition.prepareArguments,
 		executionMode: definition.executionMode,
@@ -38,7 +39,7 @@ export function createToolDefinitionFromAgentTool(tool: AgentTool<any>): ToolDef
 		name: tool.name,
 		label: tool.label,
 		description: tool.description,
-		parameters: tool.parameters as any,
+		parameters: compactToolSchema(tool.parameters) as any,
 		constrainedSampling: tool.constrainedSampling,
 		prepareArguments: tool.prepareArguments,
 		executionMode: tool.executionMode,

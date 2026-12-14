@@ -7,8 +7,11 @@ import { WorkbenchError } from "./workbench-context-files.ts";
 const PROJECT_ENTRY = "porcupine.project";
 
 export function getSessionPinned(manager: SessionManager): boolean {
-	for (const entry of manager.getEntries().reverse())
+	const entries = manager.getEntries();
+	for (let i = entries.length - 1; i >= 0; i--) {
+		const entry = entries[i];
 		if (entry.type === "custom" && entry.customType === "porcupine.pinned") return entry.data === true;
+	}
 	return false;
 }
 
@@ -20,7 +23,9 @@ export function setSessionPinned(manager: SessionManager, pinned: boolean): void
 
 /** Organization lives with the session, never in a competing project document. */
 export function getSessionProject(manager: SessionManager): string | null {
-	for (const entry of manager.getEntries().reverse()) {
+	const entries = manager.getEntries();
+	for (let i = entries.length - 1; i >= 0; i--) {
+		const entry = entries[i];
 		if (entry.type !== "custom" || entry.customType !== PROJECT_ENTRY) continue;
 		return typeof entry.data === "string" ? entry.data : null;
 	}
@@ -36,11 +41,14 @@ export function setSessionProject(manager: SessionManager, path: string | null):
 export function moveSessionToTrash(manager: SessionManager): { trashPath: string } {
 	const path = manager.forceFlushToDisk();
 	if (!path) throw new WorkbenchError(409, "This session cannot be archived to disk");
-	if (!lstatSync(path).isFile() || realpathSync(path) !== path)
+	const parentDir = dirname(path);
+	const canonicalParent = realpathSync(parentDir);
+	if (!lstatSync(path).isFile() || realpathSync(path) !== join(canonicalParent, basename(path)))
 		throw new WorkbenchError(403, "Refusing an aliased session file");
-	const trash = join(dirname(path), ".trash");
+	const trash = join(canonicalParent, ".trash");
 	mkdirSync(trash, { recursive: true, mode: 0o700 });
-	if (realpathSync(trash) !== trash) throw new WorkbenchError(403, "Refusing an aliased trash directory");
+	if (!lstatSync(trash).isDirectory() || realpathSync(trash) !== trash)
+		throw new WorkbenchError(403, "Refusing an aliased trash directory");
 	const trashPath = join(trash, `${randomUUID()}-${basename(path)}`);
 	renameSync(path, trashPath);
 	manager.setSessionFile(trashPath);

@@ -1,6 +1,6 @@
 const HEADER_HORIZONTAL_PADDING = 2;
 
-export const PORCUPINE_BLOCK_WORDMARK_COLOR = "#5EEAD4";
+export const PORCUPINE_BLOCK_WORDMARK_COLOR = "#FF7A33";
 
 export const PORCUPINE_BLOCK_WORDMARK = `██████╗  ██████╗ ██████╗  ██████╗██╗   ██╗██████╗ ██╗███╗   ██╗███████╗
 ██╔══██╗██╔═══██╗██╔══██╗██╔════╝██║   ██║██╔══██╗██║████╗  ██║██╔════╝

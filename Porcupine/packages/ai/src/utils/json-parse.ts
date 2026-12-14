@@ -144,11 +144,12 @@ let lastStreamingParseResult: unknown;
  */
 export function parseStreamingJsonThrottled<T = Record<string, unknown>>(partialJson: string | undefined): T {
 	const now = performance.now();
-	// Key the shared cache by the content identity so concurrent streams sharing the
-	// throttle window never cross-read one another's mid-stream parse (each stream
-	// appends its own tool-arg delta, producing a distinct buffer per stream).
 	const key = partialJson ?? "";
-	if (now - lastStreamingParseAt >= STREAMING_PARSE_INTERVAL_MS || key !== lastStreamingParseKey) {
+	// Throttle mid-stream re-parses when the same stream's buffer is growing
+	// (startsWith previous prefix) within the 50ms window, while still parsing
+	// immediately if a distinct concurrent stream arrives.
+	const isSameGrowingStream = lastStreamingParseKey.length > 0 && key.startsWith(lastStreamingParseKey);
+	if (now - lastStreamingParseAt >= STREAMING_PARSE_INTERVAL_MS || !isSameGrowingStream) {
 		lastStreamingParseAt = now;
 		lastStreamingParseKey = key;
 		lastStreamingParseResult = parseStreamingJson<T>(partialJson);

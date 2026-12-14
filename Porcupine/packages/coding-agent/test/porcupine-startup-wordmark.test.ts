@@ -15,7 +15,7 @@ describe("Porcupine startup wordmark", () => {
 		expect(PORCUPINE_BLOCK_WORDMARK_WIDTH).toBe(Math.max(...lines.map((line) => line.length)));
 		expect(PORCUPINE_BLOCK_WORDMARK_WIDTH).toBeLessThanOrEqual(80);
 		expect(PORCUPINE_BLOCK_WORDMARK).toContain("██");
-		expect(PORCUPINE_BLOCK_WORDMARK_COLOR).toBe("#5EEAD4");
+		expect(PORCUPINE_BLOCK_WORDMARK_COLOR).toBe("#FF7A33");
 	});
 
 	it("renders the block wordmark only when header padding also fits", () => {
