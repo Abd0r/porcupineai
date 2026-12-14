@@ -333,6 +333,7 @@ function loadRenderer(mockFetch?: typeof fetch): {
 		"appearance-motion",
 		"appearance-pet",
 		"composer-pet",
+		"pet-bubble-wrap",
 		"pet-bubble",
 		"appearance-image",
 		"appearance-remove",
