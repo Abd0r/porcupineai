@@ -15,9 +15,10 @@ function componentUserText(content){const answer=componentAnswerText(content);if
 
 function clearVisuals(){for(const item of visualObservers.values())if(item.observer)item.observer.disconnect();visualObservers.clear();for(const item of componentCards.values())if(item.dispose)item.dispose();componentCards.clear();componentAnswers.clear()}
 function observeVisual(canvas,draw,target=canvas){const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>{if(visualObservers.has(canvas))draw()}):null;visualObservers.set(canvas,{draw,observer});if(observer)observer.observe(target)}
-function redrawVisuals(){for(const item of visualObservers.values())item.draw()}
+let visualRedrawFrame=0;
+function redrawVisuals(){if(visualRedrawFrame)return;visualRedrawFrame=requestAnimationFrame(()=>{visualRedrawFrame=0;for(const item of visualObservers.values())item.draw()});}
 window.addEventListener('porcupine-theme-change',redrawVisuals);
-window.addEventListener('resize',redrawVisuals);
+window.addEventListener('resize',redrawVisuals,{passive:true});
 function plotColors(canvas){const style=window.getComputedStyle(canvas);return{text:style.getPropertyValue('--plot-text').trim(),label:style.getPropertyValue('--plot-label').trim(),grid:style.getPropertyValue('--plot-grid').trim(),axis:style.getPropertyValue('--plot-axis').trim(),accent:style.getPropertyValue('--accent').trim()}}
 function validText(value,max){return typeof value==='string'&&value.trim().length>0&&value.length<=max}
 function bounded(value,min,max){return typeof value==='number'&&Number.isFinite(value)&&value>=min&&value<=max}
