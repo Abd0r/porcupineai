@@ -1247,7 +1247,9 @@ export class AgentSession {
 				// the session and the next model request. In-place, deterministic,
 				// and never marks the result as an error.
 				if (event.message.role === "toolResult" && Array.isArray(event.message.content)) {
-					pruneToolResultContent(event.message.content);
+					pruneToolResultContent(event.message.content, {
+						stripAnsi: event.message.toolName === "bash",
+					});
 				}
 				// Regular LLM message - persist as SessionMessageEntry
 				this.sessionManager.appendMessage(event.message);
