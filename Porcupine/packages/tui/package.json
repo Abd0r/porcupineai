@@ -1,6 +1,6 @@
 {
 	"name": "@porcupineai/tui",
-	"version": "0.1.80",
+	"version": "0.1.81",
 	"description": "Terminal User Interface library with differential rendering for efficient text-based applications",
 	"type": "module",
 	"main": "dist/index.js",
@@ -37,7 +37,7 @@
 	},
 	"types": "./dist/index.d.ts",
 	"dependencies": {
-		"@porcupineai/native": "^0.1.80",
+		"@porcupineai/native": "^0.1.81",
 		"get-east-asian-width": "1.6.0",
 		"marked": "18.0.5"
 	},

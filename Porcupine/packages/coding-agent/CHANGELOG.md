@@ -2,7 +2,17 @@
 
 ## [Unreleased]
 
+## [0.1.81] - 2026-12-15
+
 ### Added
+
+- Rust (`@porcupineai/native`) is the default native engine, with CI prebuilds for the published package.
+- Literature tools: citation verification, citation snowball, BibTeX export, and page-anchored PDF provenance.
+- Experiment ledger with git provenance, plus an adversarial peer-review skill.
+- Ember Neon and Pixel Ember Neon GUI overhaul, with Brotli/ETag responses, PDF caching, and scroll performance.
+- Turn-0 prompt stays under 10K tokens, and the model catalog refreshes from models.dev.
+- Lazy CLI boot, plus faster startup and protocol handling.
+- Security fixes so untrusted input cannot steer the agent or leak tool data.
 
 - Keep long GUI histories responsive: open with the newest 120 replay events, fetch older pages on demand with **Load older history**, and step back with **Newer history** while keeping drafts, scroll position and saved history intact.
 
