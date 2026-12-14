@@ -89,11 +89,10 @@ export const ACTIVITY_GLYPHS_STYLES = `
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-page { animation: glyph-read 2.2s ease-in-out infinite; }
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-ink { stroke-dasharray: 32; animation: glyph-write 2.4s ease-in-out infinite; }
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-pencil { animation: glyph-edit 2s ease-in-out infinite; }
-svg[data-kind="reasoning"] { color: #79aaff; }
-:root[data-colour-mode="light"] svg[data-kind="reasoning"] { color: #356ac3; }
-.glyph-halo { opacity: .2; stroke-width: .8; }
+svg[data-kind="reasoning"] { color: var(--reasoning, var(--accent)); }
+.glyph-halo { opacity: .22; stroke-width: .8; }
 .glyph-beam { opacity: .65; fill: currentColor; stroke: none; transform-origin: 12px 12px; }
-.glyph-star { fill: #e0edff; stroke-width: .7; filter: drop-shadow(0 0 1.5px #79aaff); }
+.glyph-star { fill: color-mix(in srgb, var(--reasoning, var(--accent)) 35%, #ffffff); stroke-width: .7; filter: drop-shadow(0 0 2px var(--reasoning, var(--accent))); }
 :root[data-colour-mode="light"] .glyph-star { fill: currentColor; }
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-beam { animation: glyph-orbit 9s linear infinite; }
 :is(.tool-activity[data-state="running"],.worker[data-state="running"],.thinking-live) .glyph-star { transform-origin: 12px 12px; animation: glyph-star 3s ease-in-out infinite; }
