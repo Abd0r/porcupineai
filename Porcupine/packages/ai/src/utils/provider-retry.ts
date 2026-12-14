@@ -49,17 +49,24 @@ function validateServerRetryDelayMs(
 }
 
 function getRetryDelayMs(error: ProviderError, retryIndex: number, maxRetryDelayMs: number | undefined): number {
-	const retryAfterMs = error.headers?.get("retry-after-ms");
+	const retryAfterMs = error.headers?.get("retry-after-ms")?.trim();
 	if (retryAfterMs) {
-		const value = Number.parseFloat(retryAfterMs);
-		if (!Number.isNaN(value)) return validateServerRetryDelayMs(value, maxRetryDelayMs, error.message);
+		const value = Number(retryAfterMs);
+		if (Number.isFinite(value) && value >= 0) {
+			return validateServerRetryDelayMs(value, maxRetryDelayMs, error.message);
+		}
 	}
 
-	const retryAfter = error.headers?.get("retry-after");
+	const retryAfter = error.headers?.get("retry-after")?.trim();
 	if (retryAfter) {
-		const seconds = Number.parseFloat(retryAfter);
-		const delayMs = Number.isNaN(seconds) ? Date.parse(retryAfter) - Date.now() : seconds * 1000;
-		return validateServerRetryDelayMs(delayMs, maxRetryDelayMs, error.message);
+		const seconds = Number(retryAfter);
+		if (Number.isFinite(seconds) && seconds >= 0) {
+			return validateServerRetryDelayMs(seconds * 1000, maxRetryDelayMs, error.message);
+		}
+		const parsedDate = Date.parse(retryAfter);
+		if (Number.isFinite(parsedDate)) {
+			return validateServerRetryDelayMs(Math.max(0, parsedDate - Date.now()), maxRetryDelayMs, error.message);
+		}
 	}
 
 	const exponentialDelay = Math.min(0.5 * 2 ** retryIndex, 8) * 1000;

@@ -393,6 +393,9 @@ export function createReadToolDefinition(
 			if (offset !== undefined && offset <= 0) {
 				throw new Error(`Invalid offset: ${offset} — offset must be a positive line number (1-indexed).`);
 			}
+			if (limit !== undefined && limit <= 0) {
+				throw new Error(`Invalid limit: ${limit} — limit must be a positive line count.`);
+			}
 			return new Promise<{
 				content: (TextContent | ImageContent | AudioContent)[];
 				details: ReadToolDetails | undefined;
