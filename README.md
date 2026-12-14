@@ -19,6 +19,7 @@
 <p align="center">
   <a href="#start-in-60-seconds"><strong>Get started</strong></a> ·
   <a href="#why-porcupine">Why Porcupine</a> ·
+  <a href="#token-and-runtime-efficiency">Efficiency</a> ·
   <a href="#what-it-can-do">Capabilities</a> ·
   <a href="#evaluation">Evaluation</a> ·
   <a href="#safety-boundaries">Safety</a> ·
@@ -42,6 +43,8 @@ Porcupine does not treat autonomy as all-or-nothing. You choose how much it may 
 | **Native-first** | It works on your computer with your tools and files by default. Gondolin, Docker, and OpenShell isolation remain opt-in when you want a stronger boundary. |
 | **Parallel execution** | Context-isolated sub-agents can research, inspect, implement, and review in parallel. Web of Thoughts lets them coordinate live. |
 | **One session, more surfaces** | Continue the same attended session from the terminal, Telegram, Discord, or iMessage. Use headless and server modes for scripts, CI, IDEs, and clients. |
+| **Token & runtime efficient** | Under **10K Turn-0 tokens** with all 16 default tools active, turn-aware 2-tier micro-compaction (**-90.9%** on 20-turn tool history), day-stable KV prompt caching, compiled protocol codecs, and `O(1)` session resume. |
+| **Always-fresh models** | Non-blocking background refresh via `models.dev` keeps all 22 built-in providers up to date with 0 ms added startup latency and full offline fallback. |
 | **Open capability system** | Tools and skills live in 18 capability stacks. Extend Porcupine through Agent Skills, MCP, TypeScript extensions, packages, prompts, themes, and custom providers. |
 
 ## Start in 60 seconds
@@ -111,6 +114,18 @@ Reasoning depth is separate from permission. `/reasoning` and `/adaptive` change
 
 Auto is not unrestricted. Hardline destructive actions remain blocked in every mode.
 
+## Token and runtime efficiency
+
+Porcupine is engineered to keep both **LLM token spend** and **local harness overhead** low without stripping tools or mutating saved session logs:
+
+| Layer | Design | Measured result |
+|---|---|---|
+| **Turn-0 context budget** | Deduplicated prompt/tool prose, compact JSON schemas (`enum` collapsing), bounded `AGENTS.md` with heading outlines, and tight memory prompt caps | **~9,019 tokens** on Turn 0 with all 16 default tools active (**-59%** vs unoptimized baseline) |
+| **Multi-turn tool history** | Turn-aware 2-tier micro-compaction (`transformContext`) + duplicate-read dedup; keeps latest turn (including parallel multi-file reads) and all errors 100% verbatim; JSONL on disk stays lossless | **~3,746 tokens** across a 20-turn coding session (**-90.9%** vs ~41K raw tool history) |
+| **Prompt caching** | Day-stable system prompt date stamp, read-only `capability_search` (no mid-session toolset churn), plus native provider caching (Anthropic `cache_control`, OpenAI/Azure `prompt_cache_key` + 24h retention, Bedrock `cachePoint`, Mistral) | High prefix cache reuse across turns and sessions |
+| **Protocol & streaming** | Ahead-of-time compiled TypeBox validators in `@porcupineai/protocol` and prefix-aware `parseStreamingJsonThrottled` | **3.9×–4.9× faster** CBOR encode/decode (~95% validation overhead removed) |
+| **Startup & sessions** | Node 22 V8 compile cache, `mtime`-keyed `SKILL.md` disk cache, `O(1)` most-recent session resume, and bounded `SessionInfo` cache | **-37.6%** warm RPC boot (`97 ms` runtime init), `0.78 ms` session resume across 50 sessions, **12.6× faster** warm session listing |
+
 ## What it can do
 
 | Faculty | Capabilities |
@@ -144,7 +159,7 @@ See [Sub-agents](Porcupine/packages/coding-agent/docs/subagents.md).
 
 | Surface | Use |
 |---|---|
-| **Terminal TUI** | The full interactive experience, including permission dialogs, session tree, Markdown viewer, usage, cost, and live activity. |
+| **Terminal TUI** | The full interactive experience (Ember Neon Warm Neon Orange on crisp zinc default dark theme), including permission dialogs, session tree, Markdown viewer, usage, cost, and live activity. |
 | **Telegram, Discord, iMessage** | Message the same attended session from another device. Chat/channel and sender allowlists protect prompts and approvals; valid confirmation buttons and reactions race the TUI. |
 | **HTTP server** | `porcupine serve` exposes sessions, asynchronous prompts, SSE events, and programmatic approval for IDEs and clients. |
 | **Headless mode** | `porcupine --headless "task"` runs a CI-friendly task and exits `0` on success or `1` on failure or abort. |
@@ -173,7 +188,7 @@ Porcupine separates the agent from the model route. Use a free path, a subscript
 |---|---|
 | **Cline API** | Create a free key at [app.cline.bot](https://app.cline.bot), run `/login cline`, then choose `cline/deepseek/deepseek-v4-flash` from `/model`. |
 | **OpenCode Go** | Run `/login opencode-go`, then choose an available model and reasoning level from `/model`. |
-| **Built-in providers** | Connect supported API-key and subscription providers with `/login` or provider environment variables. |
+| **Built-in providers** | Connect supported API-key and subscription providers with `/login` or provider environment variables. Built-in model lists auto-update in the background via `models.dev` (single coalesced fetch with ETag, 4h TTL, and offline fallback; set `PORCUPINE_OFFLINE=1` to disable or `PORCUPINE_CATALOG_BASE_URL` for a custom catalog). |
 | **Local models** | Route supported local models through llama.cpp. |
 
 See [Providers](Porcupine/packages/coding-agent/docs/providers.md) and [llama.cpp](Porcupine/packages/coding-agent/docs/llama-cpp.md).
