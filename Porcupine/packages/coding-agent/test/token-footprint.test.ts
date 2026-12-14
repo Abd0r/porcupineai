@@ -133,6 +133,68 @@ describe("token efficiency", () => {
 		expect((out[3] as any).content[0].text).toBe(fileBody);
 	});
 
+	test("turn-aware 2-tier micro-compaction keeps parallel reads verbatim and compresses 20-turn history under 5K tokens", () => {
+		const big = "export function fn() { return 42; }\n".repeat(220); // ~7920 chars
+		const msgs: AgentMessage[] = [];
+		// 19 earlier sequential turns
+		for (let i = 0; i < 19; i++) {
+			const id = `c_${i}`;
+			msgs.push(makeReadAssistantCall(id, `src/f${i % 6}.ts`));
+			msgs.push(makeToolResult(id, i % 3 === 2 ? "bash" : "read", big));
+		}
+		// Final turn (turn 20): 4 parallel reads in the SAME assistant turn — all 4 must stay verbatim!
+		msgs.push({
+			role: "assistant",
+			content: [
+				{ type: "toolCall", id: "p1", name: "read", arguments: { path: "src/a.ts" } },
+				{ type: "toolCall", id: "p2", name: "read", arguments: { path: "src/b.ts" } },
+				{ type: "toolCall", id: "p3", name: "read", arguments: { path: "src/c.ts" } },
+				{ type: "toolCall", id: "p4", name: "read", arguments: { path: "src/d.ts" } },
+			],
+			api: "openai-responses",
+			provider: "openai",
+			model: "gpt-5",
+			usage: {
+				input: 0,
+				output: 0,
+				cacheRead: 0,
+				cacheWrite: 0,
+				totalTokens: 0,
+				cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+			},
+			stopReason: "toolUse",
+			timestamp: Date.now(),
+		} as AgentMessage);
+		msgs.push(makeToolResult("p1", "read", "alpha"));
+		msgs.push(makeToolResult("p2", "read", "beta"));
+		msgs.push(makeToolResult("p3", "read", "gamma"));
+		msgs.push(makeToolResult("p4", "read", "delta"));
+
+		const out = microcompactMessages(msgs);
+		// All 4 parallel reads from latest turn stay verbatim
+		expect((out[out.length - 4] as any).content[0].text).toBe("alpha");
+		expect((out[out.length - 3] as any).content[0].text).toBe("beta");
+		expect((out[out.length - 2] as any).content[0].text).toBe("gamma");
+		expect((out[out.length - 1] as any).content[0].text).toBe("delta");
+
+		// 20 sequential turns of 8KB each -> total serialized history under 5K tokens (<20,000 chars)
+		const seq20: AgentMessage[] = [];
+		for (let i = 0; i < 20; i++) {
+			const id = `s_${i}`;
+			const isRead = i % 3 !== 2;
+			if (isRead) seq20.push(makeReadAssistantCall(id, `src/mod${i % 4}.ts`));
+			else seq20.push(makeReadAssistantCall(id, `src/unused_${i}.ts`));
+			seq20.push(makeToolResult(id, isRead ? "read" : "bash", big));
+		}
+		const compacted20 = microcompactMessages(seq20);
+		// Measure actual LLM content (toolCall + toolResult content, excluding internal usage/cost metadata)
+		const compactedContentChars = compacted20.reduce(
+			(sum, m) => sum + JSON.stringify((m as { content?: unknown }).content ?? "").length,
+			0,
+		);
+		expect(Math.round(compactedContentChars / 4)).toBeLessThan(5_000);
+	});
+
 	test("stripAnsiAndCompactLines strips terminal escape codes and collapses blank lines", () => {
 		const raw = "\x1b[32mPASS\x1b[0m\r\n\r\n\r\n\r\n\x1b[1mDone\x1b[0m";
 		expect(stripAnsiAndCompactLines(raw)).toBe("PASS\n\nDone");
