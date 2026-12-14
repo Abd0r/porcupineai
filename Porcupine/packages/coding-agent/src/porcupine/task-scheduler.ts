@@ -3,6 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { lockDirSync } from "../core/sync-lock.ts";
+import { detectDangerousCommand } from "./auto-mode.ts";
 
 export type PorcupineTaskStatus = "ready" | "running" | "completed" | "failed" | "paused" | "cancelled";
 export type PorcupineTaskRunStatus = "claimed" | "running" | "completed" | "failed" | "cancelled" | "unknown";
@@ -669,7 +670,12 @@ export class PorcupineTaskStore {
 			for (const task of this.data.tasks) {
 				if (claimed.length >= maximumClaims) break;
 				if (!task.trigger || task.status === "paused" || task.status === "cancelled") continue;
-				const check = this.checkTrigger(task.trigger);
+				let check: { fired: boolean; state: string; exitCode: number };
+				try {
+					check = this.checkTrigger(task.trigger);
+				} catch {
+					continue;
+				}
 				if (check.fired) {
 					const run: PorcupineTaskRun = {
 						id: `run-${randomUUID().slice(0, 8)}`,
@@ -706,7 +712,14 @@ export class PorcupineTaskStore {
 			if (!existsSync(path)) return { fired: false, state: "missing", exitCode: -1 };
 			const content = readFileSync(path, "utf8");
 			const hash = createHash("sha256").update(content).digest("hex");
-			const matches = trigger.matches ? new RegExp(trigger.matches).test(content) : true;
+			let matches = true;
+			if (trigger.matches) {
+				try {
+					matches = new RegExp(trigger.matches).test(content);
+				} catch {
+					return { fired: false, state: hash, exitCode: -1 };
+				}
+			}
 			const fired = matches && trigger.lastHash !== undefined && trigger.lastHash !== hash;
 			return { fired, state: hash, exitCode: -1 };
 		}
@@ -721,6 +734,10 @@ export class PorcupineTaskStore {
 
 	/** Execute the trigger check command with a short timeout, returning its exit code. */
 	private runCheckCommand(command: string): number {
+		// Reject dangerous shell commands so background script triggers cannot bypass bash guards.
+		if (detectDangerousCommand(command)) {
+			return 126;
+		}
 		try {
 			execFileSync(command, { shell: true, timeout: 3_000, stdio: "ignore" });
 			return 0;

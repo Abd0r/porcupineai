@@ -5829,13 +5829,19 @@ export class InteractiveMode {
 		this.isShuttingDown = true;
 		try {
 			this.unregisterSignalHandlers();
-		} catch {}
+		} catch {
+			// Best-effort shutdown during uncaughtException
+		}
 		try {
 			killTrackedDetachedChildren();
-		} catch {}
+		} catch {
+			// Best-effort child cleanup during uncaughtException
+		}
 		try {
 			this.ui.stop();
-		} catch {}
+		} catch {
+			// Best-effort terminal restore during uncaughtException
+		}
 		console.error(`${APP_NAME} exiting due to uncaughtException:`);
 		console.error(error);
 		process.exit(1);

@@ -4,12 +4,18 @@
  * Lower score = better match.
  */
 
+import { loadNativeBinding } from "@porcupineai/native";
+
 export interface FuzzyMatch {
 	matches: boolean;
 	score: number;
 }
 
 export function fuzzyMatch(query: string, text: string): FuzzyMatch {
+	const native = loadNativeBinding();
+	if (native) {
+		return native.fuzzyMatch(query, text);
+	}
 	const queryLower = query.toLowerCase();
 	const textLower = text.toLowerCase();
 
@@ -99,6 +105,13 @@ export function fuzzyMatch(query: string, text: string): FuzzyMatch {
 export function fuzzyFilter<T>(items: T[], query: string, getText: (item: T) => string): T[] {
 	if (!query.trim()) {
 		return items;
+	}
+
+	const native = loadNativeBinding();
+	if (native && items.length > 0) {
+		const texts = items.map(getText);
+		const indices = native.fuzzyFilterIndices(texts, query);
+		return indices.map((idx) => items[idx]!);
 	}
 
 	const tokens = query

@@ -1,4 +1,4 @@
-import { Check } from "typebox/value";
+import { Compile } from "typebox/compile";
 import { decodeCbor, encodeCbor } from "./cbor/index.ts";
 import {
 	assertCompleteFrame,
@@ -38,31 +38,34 @@ function isProtocolValue(value: unknown, optionalProperty = false, ancestors = n
 	}
 }
 
+const compiledClientMessage = Compile(ClientMessageSchema);
+const compiledServerMessage = Compile(ServerMessageSchema);
+
 export function parseClientMessage(value: unknown): ClientMessage {
-	if (!isProtocolValue(value) || !Check(ClientMessageSchema, value)) {
+	if (!isProtocolValue(value) || !compiledClientMessage.Check(value)) {
 		throw new ProtocolValidationError("Invalid client protocol message");
 	}
-	return value;
+	return value as ClientMessage;
 }
 
-/** Encode path: shape-checked with TypeBox only (the extra isProtocolValue walk is dropped). */
+/** Encode path: shape-checked with compiled TypeBox validator. */
 function validateClientMessageShape(value: unknown): ClientMessage {
-	if (!Check(ClientMessageSchema, value)) {
+	if (!compiledClientMessage.Check(value)) {
 		throw new ProtocolValidationError("Invalid client protocol message");
 	}
 	return value as ClientMessage;
 }
 
 export function parseServerMessage(value: unknown): ServerMessage {
-	if (!isProtocolValue(value) || !Check(ServerMessageSchema, value)) {
+	if (!isProtocolValue(value) || !compiledServerMessage.Check(value)) {
 		throw new ProtocolValidationError("Invalid server protocol message");
 	}
-	return value;
+	return value as ServerMessage;
 }
 
-/** Encode path: shape-checked with TypeBox only (the extra isProtocolValue walk is dropped). */
+/** Encode path: shape-checked with compiled TypeBox validator. */
 function validateServerMessageShape(value: unknown): ServerMessage {
-	if (!Check(ServerMessageSchema, value)) {
+	if (!compiledServerMessage.Check(value)) {
 		throw new ProtocolValidationError("Invalid server protocol message");
 	}
 	return value as ServerMessage;

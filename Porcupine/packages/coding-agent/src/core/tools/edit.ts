@@ -119,9 +119,11 @@ function prepareEditArguments(input: unknown): EditToolInput {
 	// Some models (Opus 4.6, GLM-5.1) send edits as a JSON string instead of an array
 	if (typeof args.edits === "string") {
 		try {
-			const parsed = JSON.parse(args.edits);
+			const parsed: unknown = JSON.parse(args.edits);
 			if (Array.isArray(parsed)) args.edits = parsed;
-		} catch {}
+		} catch {
+			// Leave raw string for schema validation to report a structured argument error
+		}
 	}
 
 	const legacy = args as LegacyEditToolInput;

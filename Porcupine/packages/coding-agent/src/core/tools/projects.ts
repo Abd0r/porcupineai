@@ -127,14 +127,10 @@ export function createProjectsToolDefinition(
 		name: "projects",
 		label: "projects",
 		description:
-			"Access Project/<name>/ workspaces and their shared sticky notes (maximum 20). action=notes reads all notes; add_note/update_note/delete_note manage them using query=project name and title/text/color. Use id and revision from notes for updates/deletes. Note Markdown supports image and PDF links relative to the project. action=list (default) shows all workspaces with state + hygiene hints; action=search finds workspaces by objective, status, blocker, or next action; action=view shows one workspace's full README.md + STATUS.md so you can resume work with verified state instead of guessing.",
+			"Inspect Project/<name>/ workspaces (list, search, view README+STATUS) and shared sticky notes (notes, add_note, update_note, delete_note with query=project, id, revision).",
 		promptSnippet: "List/search/view projects; read/add/edit/delete shared project sticky notes",
 		promptGuidelines: [
-			"Use action=search with objective/status/blocker/next-action words before resuming multi-session work.",
-			"Use notes/add_note/update_note/delete_note to manage the same sticky notes as the GUI. Updates may specify only changed title, text or color; always supply the current id and revision. Local image/PDF links are relative to Project/<query>/.",
-			"action=view loads one workspace's README + STATUS only; use the read tool for other files inside it.",
-			"Workspaces live in Project/<name>/ with README.md (purpose) and STATUS.md (verified state, blockers, next action).",
-			"If no workspace matches, the project-hygiene skill can create one — do not improvise a competing status document.",
+			"Use projects(action=search|view) before resuming Project/<name>/ work; pass id+revision when updating/deleting notes.",
 		],
 		parameters: projectsSchema,
 		async execute(_toolCallId, args, signal) {

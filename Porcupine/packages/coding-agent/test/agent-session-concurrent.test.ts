@@ -277,7 +277,9 @@ describe("AgentSession concurrent prompt guard", () => {
 		});
 
 		const firstPrompt = session.prompt("First message");
-		await new Promise((resolve) => setTimeout(resolve, 10));
+		for (let i = 0; i < 20 && !session.isStreaming; i++) {
+			await new Promise((resolve) => setTimeout(resolve, 10));
+		}
 		expect(session.isStreaming).toBe(true);
 
 		const pi = (

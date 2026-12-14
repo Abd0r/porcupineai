@@ -52,7 +52,9 @@ function prepareEditArguments(input: unknown): EditToolInput {
 		try {
 			const parsed: unknown = JSON.parse(args.edits);
 			if (Array.isArray(parsed)) args.edits = parsed;
-		} catch {}
+		} catch {
+			// Leave raw string for schema validation to report a structured argument error
+		}
 	}
 
 	const legacy = args as LegacyEditToolInput;
