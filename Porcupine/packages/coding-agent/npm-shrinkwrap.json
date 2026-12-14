@@ -14,6 +14,7 @@
 				"@porcupineai/agent-core": "^0.1.80",
 				"@porcupineai/ai": "^0.1.80",
 				"@porcupineai/client": "^0.1.80",
+				"@porcupineai/native": "^0.1.80",
 				"@porcupineai/protocol": "^0.1.80",
 				"@porcupineai/tui": "^0.1.80",
 				"@silvia-odwyer/photon-node": "0.3.4",
@@ -1523,6 +1524,14 @@
 				"node": ">=22.19.0"
 			}
 		},
+		"node_modules/@porcupineai/native": {
+			"version": "0.1.80",
+			"resolved": "https://registry.npmjs.org/@porcupineai/native/-/native-0.1.80.tgz",
+			"license": "MIT",
+			"engines": {
+				"node": ">=22.19.0"
+			}
+		},
 		"node_modules/@porcupineai/protocol": {
 			"version": "0.1.80",
 			"resolved": "https://registry.npmjs.org/@porcupineai/protocol/-/protocol-0.1.80.tgz",
@@ -1539,6 +1548,7 @@
 			"resolved": "https://registry.npmjs.org/@porcupineai/tui/-/tui-0.1.80.tgz",
 			"license": "MIT",
 			"dependencies": {
+				"@porcupineai/native": "^0.1.80",
 				"get-east-asian-width": "1.6.0",
 				"marked": "18.0.5"
 			},

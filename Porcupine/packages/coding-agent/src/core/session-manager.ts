@@ -7,6 +7,7 @@ import {
 	type Usage,
 	uuidv7,
 } from "@porcupineai/ai";
+import { loadNativeBinding } from "@porcupineai/native";
 import { randomUUID } from "crypto";
 import {
 	appendFileSync,
@@ -727,6 +728,23 @@ export function findMostRecentSession(sessionDir: string, cwd?: string): string 
 	const resolvedSessionDir = normalizePath(sessionDir);
 	const resolvedCwd = cwd ? resolvePath(cwd) : undefined;
 	try {
+		const native = loadNativeBinding();
+		if (native) {
+			// Sort by mtime newest-first in Rust, then return on the first valid header (O(1) file opens in common case).
+			const sorted = native.listSessionFilesSorted(resolvedSessionDir);
+			for (const file of sorted) {
+				const header = readSessionHeaderForDiscovery(file.path);
+				if (
+					header !== null &&
+					header.type !== "subagent" &&
+					(!resolvedCwd || sessionCwdMatches(getSessionHeaderCwd(header), resolvedCwd))
+				) {
+					return file.path;
+				}
+			}
+			return null;
+		}
+
 		const files = readdirSync(resolvedSessionDir)
 			.filter((f) => f.endsWith(".jsonl"))
 			.map((f) => join(resolvedSessionDir, f))
@@ -1141,7 +1159,9 @@ export class SessionManager {
 			// Best effort: leave the temp file for recovery rather than losing data.
 			try {
 				unlinkSync(tmp);
-			} catch {}
+			} catch {
+				// Best-effort cleanup of temp file before rethrowing primary write error
+			}
 			throw error;
 		}
 	}
