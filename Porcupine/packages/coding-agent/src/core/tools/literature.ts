@@ -119,13 +119,9 @@ export function createLiteratureToolDefinition(
 		name: "literature",
 		label: "literature",
 		description:
-			"Durable local literature store for research. action=add records a paper or report (title + doi or url; optional authors, year, venue, status, grade A–D, notes, evidence) and deduplicates by DOI; action=list shows all references grouped by status; action=search finds references across title/authors/venue/doi/notes; action=show prints full details; action=update changes fields (including status: to-read|reading|reviewed|incorporated); action=remove deletes a reference. The store lives in the agent home, so references survive across projects and sessions.",
+			"Durable local literature store (agent home). Actions: add(title + doi/url, grade A-D, status), list, search, show, update(status: to-read|reading|reviewed|incorporated), remove. Deduplicates by DOI.",
 		promptSnippet: "Durable literature store (add/list/search/update papers)",
-		promptGuidelines: [
-			"During research, record every paper you actually read with action=add; search before adding to avoid duplicates.",
-			"Use grade to mark evidence quality (A peer-reviewed/replicated, B single study, C preprint, D unverified) and status to track progress.",
-			"Store findings and citation keys in the literature store, not in memory (memory is for durable preferences).",
-		],
+		promptGuidelines: ["Record read papers in literature (search first, grade A-D), not in memory."],
 		parameters: literatureSchema,
 		executionMode: "sequential",
 		async execute(_toolCallId, input) {
