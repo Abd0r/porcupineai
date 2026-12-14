@@ -15,6 +15,12 @@ import { lockDirSync } from "../core/sync-lock.ts";
 export type LiteratureStatus = "to-read" | "reading" | "reviewed" | "incorporated";
 export type LiteratureGrade = "A" | "B" | "C" | "D";
 
+export interface LiteratureQuote {
+	page: number;
+	text: string;
+	section?: string;
+}
+
 export interface LiteratureReference {
 	id: string;
 	title: string;
@@ -27,6 +33,11 @@ export interface LiteratureReference {
 	grade?: LiteratureGrade;
 	notes?: string;
 	evidence?: string;
+	verified?: boolean;
+	verifiedSource?: "crossref" | "openalex" | "arxiv";
+	citationCount?: number;
+	citeKey?: string;
+	quotes?: LiteratureQuote[];
 	createdAt: string;
 	updatedAt: string;
 }
@@ -208,7 +219,21 @@ export class LiteratureStore {
 		patch: Partial<
 			Pick<
 				LiteratureReference,
-				"title" | "authors" | "year" | "venue" | "url" | "doi" | "status" | "grade" | "notes" | "evidence"
+				| "title"
+				| "authors"
+				| "year"
+				| "venue"
+				| "url"
+				| "doi"
+				| "status"
+				| "grade"
+				| "notes"
+				| "evidence"
+				| "verified"
+				| "verifiedSource"
+				| "citationCount"
+				| "citeKey"
+				| "quotes"
 			>
 		>,
 	): { ok: true; reference: LiteratureReference } | { ok: false; error: string } {
@@ -244,6 +269,11 @@ export class LiteratureStore {
 			if (patch.grade !== undefined) reference.grade = patch.grade;
 			if (patch.notes !== undefined) reference.notes = patch.notes.trim() || undefined;
 			if (patch.evidence !== undefined) reference.evidence = patch.evidence.trim() || undefined;
+			if (patch.verified !== undefined) reference.verified = patch.verified;
+			if (patch.verifiedSource !== undefined) reference.verifiedSource = patch.verifiedSource;
+			if (patch.citationCount !== undefined) reference.citationCount = patch.citationCount;
+			if (patch.citeKey !== undefined) reference.citeKey = patch.citeKey.trim() || undefined;
+			if (patch.quotes !== undefined) reference.quotes = patch.quotes;
 			reference.updatedAt = new Date().toISOString();
 			return { ok: true as const, reference };
 		});

@@ -79,6 +79,13 @@ export {
 	type EmailSendToolInput,
 	type EmailToolOptions,
 } from "./email.ts";
+export {
+	createExperimentsTool,
+	createExperimentsToolDefinition,
+	type ExperimentsToolDetails,
+	type ExperimentsToolInput,
+	type ExperimentsToolOptions,
+} from "./experiments.ts";
 export { withFileMutationQueue } from "./file-mutation-queue.ts";
 export {
 	createFindTool,
@@ -316,6 +323,7 @@ import {
 	createRemindMeToolDefinition,
 	type RemindMeToolOptions,
 } from "../../porcupine/remind-me-tool.ts";
+import { createExperimentsTool, createExperimentsToolDefinition, type ExperimentsToolOptions } from "./experiments.ts";
 import { createGoalTool, createGoalToolDefinition, type GoalToolOptions } from "./goal.ts";
 import { createPlanTool, createPlanToolDefinition, type PlanToolOptions } from "./plan.ts";
 
@@ -371,6 +379,7 @@ export type ToolName =
 	| "tasks"
 	| "projects"
 	| "literature"
+	| "experiments"
 	| "subagent"
 	| "send_to_subagent"
 	| "stop_subagent"
@@ -421,6 +430,7 @@ export const allToolNames: Set<ToolName> = new Set([
 	"tasks",
 	"projects",
 	"literature",
+	"experiments",
 	"subagent",
 	"send_to_subagent",
 	"stop_subagent",
@@ -471,6 +481,7 @@ export interface ToolsOptions {
 	remind?: RemindMeToolOptions;
 	projects?: ProjectsToolOptions;
 	literature?: LiteratureToolOptions;
+	experiments?: ExperimentsToolOptions;
 	subagent?: SubagentToolOptions;
 	sendToSubagent?: import("./subagent.ts").SendToSubagentToolOptions;
 	stopSubagent?: import("./subagent.ts").StopSubagentToolOptions;
@@ -604,6 +615,7 @@ export function createAllToolDefinitions(cwd: string, options?: ToolsOptions): R
 		tasks: createTasksToolDefinition(options?.tasks),
 		remind_me: createRemindMeToolDefinition(options?.remind),
 		literature: createLiteratureToolDefinition(options?.literature),
+		experiments: createExperimentsToolDefinition(cwd, options?.experiments),
 		show_markdown: createShowMarkdownToolDefinition(cwd),
 		visualize_3d: createVisualize3DToolDefinition(),
 		visualize: createVisualizeToolDefinition(),
@@ -730,6 +742,7 @@ export function createAllTools(cwd: string, options?: ToolsOptions): Record<Tool
 		tasks: createTasksTool(options?.tasks),
 		remind_me: createRemindMeTool(options?.remind),
 		literature: createLiteratureTool(options?.literature),
+		experiments: createExperimentsTool(cwd, options?.experiments),
 		show_markdown: createShowMarkdownTool(cwd),
 		visualize_3d: createVisualize3DTool(),
 		visualize: createVisualizeTool(),
