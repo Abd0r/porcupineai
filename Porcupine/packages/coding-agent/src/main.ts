@@ -550,7 +550,11 @@ export async function main(args: string[], options?: MainOptions) {
 
 	const firstArg = args[0];
 	const isPackageSubcommand =
-		firstArg === "install" || firstArg === "remove" || firstArg === "update" || firstArg === "list";
+		firstArg === "install" ||
+		firstArg === "remove" ||
+		firstArg === "uninstall" ||
+		firstArg === "update" ||
+		firstArg === "list";
 	if (isPackageSubcommand) {
 		const { handlePackageCommand } = await import("./package-manager-cli.ts");
 		if (await handlePackageCommand(args, { extensionFactories })) {
