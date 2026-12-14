@@ -22,11 +22,20 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const NEON_ORANGE: Color = Color::Rgb(255, 95, 31); // #FF5F1F
-const WARM_ORANGE: Color = Color::Rgb(255, 140, 66); // #FF8C42
-const AMBER: Color = Color::Rgb(255, 176, 0); // #FFB000
-const TEXT_LIGHT: Color = Color::Rgb(230, 225, 220);
-const MUTED: Color = Color::Rgb(138, 133, 128);
+const WARM_NEON_ORANGE: Color = Color::Rgb(255, 122, 51); // #FF7A33
+const SOFT_ORANGE: Color = Color::Rgb(232, 146, 90); // #E8925A
+const TEXT_LIGHT: Color = Color::Rgb(212, 212, 212);
+const MUTED: Color = Color::Rgb(128, 128, 128);
+const DIM: Color = Color::Rgb(102, 102, 102);
+
+const WORDMARK: [&str; 6] = [
+    "██████╗  ██████╗ ██████╗  ██████╗██╗   ██╗██████╗ ██╗███╗   ██╗███████╗",
+    "██╔══██╗██╔═══██╗██╔══██╗██╔════╝██║   ██║██╔══██╗██║████╗  ██║██╔════╝",
+    "██████╔╝██║   ██║██████╔╝██║     ██║   ██║██████╔╝██║██╔██╗ ██║█████╗  ",
+    "██╔═══╝ ██║   ██║██╔══██╗██║     ██║   ██║██╔═══╝ ██║██║╚██╗██║██╔══╝  ",
+    "██║     ╚██████╔╝██║  ██║╚██████╗╚██████╔╝██║     ██║██║ ╚████║███████╗",
+    "╚═╝      ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚═════╝ ╚═╝     ╚═╝╚═╝  ╚═══╝╚══════╝",
+];
 
 fn print_help() {
     println!(
@@ -214,85 +223,100 @@ fn run_tui() -> Result<(), String> {
 
             terminal
                 .draw(|frame| {
+                    let area = frame.area();
+                    let rule = "─".repeat(area.width as usize);
                     let chunks = Layout::default()
                         .direction(Direction::Vertical)
                         .constraints([
-                            Constraint::Length(3),
-                            Constraint::Min(5),
-                            Constraint::Length(3),
+                            Constraint::Min(8),
+                            Constraint::Length(1),
+                            Constraint::Length(1),
+                            Constraint::Length(1),
                             Constraint::Length(1),
                         ])
-                        .split(frame.area());
+                        .split(area);
 
-                    let header = Paragraph::new(Line::from(vec![
-                        Span::styled(
-                            " 🦔 PORCUPINE ",
+                    let mut body_lines: Vec<Line> = Vec::new();
+                    if area.width >= 73 {
+                        for row in WORDMARK {
+                            body_lines.push(Line::from(Span::styled(
+                                row,
+                                Style::default()
+                                    .fg(WARM_NEON_ORANGE)
+                                    .add_modifier(Modifier::BOLD),
+                            )));
+                        }
+                    } else {
+                        body_lines.push(Line::from(Span::styled(
+                            "porcupine",
                             Style::default()
-                                .fg(NEON_ORANGE)
+                                .fg(WARM_NEON_ORANGE)
                                 .add_modifier(Modifier::BOLD),
-                        ),
-                        Span::styled(
-                            format!("v{VERSION} • Rust Core + TS RPC Bridge "),
-                            Style::default().fg(WARM_ORANGE),
-                        ),
-                    ]))
-                    .block(
-                        Block::default()
-                            .borders(Borders::ALL)
-                            .border_style(Style::default().fg(NEON_ORANGE)),
-                    );
-                    frame.render_widget(header, chunks[0]);
+                        )));
+                    }
+                    body_lines.push(Line::from(Span::styled(
+                        format!("porcupine v{VERSION}"),
+                        Style::default().fg(DIM),
+                    )));
+                    body_lines.push(Line::from(vec![
+                        Span::styled("ctrl+c/ctrl+d ", Style::default().fg(DIM)),
+                        Span::styled("exit", Style::default().fg(MUTED)),
+                        Span::styled(" · ", Style::default().fg(DIM)),
+                        Span::styled("/quit ", Style::default().fg(DIM)),
+                        Span::styled("quit", Style::default().fg(MUTED)),
+                        Span::styled(" · ", Style::default().fg(DIM)),
+                        Span::styled("enter ", Style::default().fg(DIM)),
+                        Span::styled("send", Style::default().fg(MUTED)),
+                    ]));
+                    body_lines.push(Line::from(""));
 
-                    let mut chat_lines: Vec<Line> = Vec::new();
                     for (role, text) in &state.messages {
                         let (prefix, color) = match role.as_str() {
-                            "user" => ("You: ", NEON_ORANGE),
-                            "assistant" => ("Porcupine: ", WARM_ORANGE),
-                            "error" => ("Error: ", Color::Red),
-                            _ => ("• ", AMBER),
+                            "user" => ("› ", WARM_NEON_ORANGE),
+                            "assistant" => ("", TEXT_LIGHT),
+                            "error" => ("error: ", Color::Red),
+                            _ => ("", DIM),
                         };
-                        chat_lines.push(Line::from(vec![
+                        body_lines.push(Line::from(vec![
                             Span::styled(
                                 prefix,
                                 Style::default().fg(color).add_modifier(Modifier::BOLD),
                             ),
-                            Span::styled(text.as_str(), Style::default().fg(TEXT_LIGHT)),
+                            Span::styled(
+                                text.as_str(),
+                                Style::default().fg(if role == "system" { DIM } else { TEXT_LIGHT }),
+                            ),
                         ]));
                     }
 
-                    let chat = Paragraph::new(chat_lines)
+                    let chat = Paragraph::new(body_lines)
                         .wrap(Wrap { trim: false })
-                        .block(
-                            Block::default()
-                                .title(Span::styled(
-                                    " Session ",
-                                    Style::default().fg(WARM_ORANGE),
-                                ))
-                                .borders(Borders::ALL)
-                                .border_style(Style::default().fg(MUTED)),
-                        );
-                    frame.render_widget(chat, chunks[1]);
+                        .block(Block::default().borders(Borders::NONE));
+                    frame.render_widget(chat, chunks[0]);
 
-                    let input = Paragraph::new(state.input.as_str())
-                        .style(Style::default().fg(TEXT_LIGHT))
-                        .block(
-                            Block::default()
-                                .title(Span::styled(
-                                    " Prompt ",
-                                    Style::default()
-                                        .fg(NEON_ORANGE)
-                                        .add_modifier(Modifier::BOLD),
-                                ))
-                                .borders(Borders::ALL)
-                                .border_style(Style::default().fg(NEON_ORANGE)),
-                        );
-                    frame.render_widget(input, chunks[2]);
-
-                    let footer = Paragraph::new(Span::styled(
-                        format!(" {}", state.status),
-                        Style::default().fg(MUTED),
+                    let top_rule = Paragraph::new(Span::styled(
+                        rule.as_str(),
+                        Style::default().fg(WARM_NEON_ORANGE),
                     ));
-                    frame.render_widget(footer, chunks[3]);
+                    frame.render_widget(top_rule, chunks[1]);
+
+                    let prompt_line = Paragraph::new(Line::from(vec![
+                        Span::styled("› ", Style::default().fg(WARM_NEON_ORANGE)),
+                        Span::styled(state.input.as_str(), Style::default().fg(TEXT_LIGHT)),
+                    ]));
+                    frame.render_widget(prompt_line, chunks[2]);
+
+                    let bottom_rule = Paragraph::new(Span::styled(
+                        rule.as_str(),
+                        Style::default().fg(SOFT_ORANGE),
+                    ));
+                    frame.render_widget(bottom_rule, chunks[3]);
+
+                    let footer = Paragraph::new(Line::from(vec![
+                        Span::styled(format!("{cwd}  "), Style::default().fg(DIM)),
+                        Span::styled(state.status.as_str(), Style::default().fg(MUTED)),
+                    ]));
+                    frame.render_widget(footer, chunks[4]);
                 })
                 .map_err(|e| e.to_string())?;
 
