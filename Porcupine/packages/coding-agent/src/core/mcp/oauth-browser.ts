@@ -21,6 +21,7 @@
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { createServer, type Server } from "node:http";
+import { promisify } from "node:util";
 import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
 import type {
 	OAuthClientInformation,
@@ -37,12 +38,22 @@ export const OAUTH_CALLBACK_TIMEOUT_MS = 5 * 60 * 1000;
 
 const redirectUrl = `http://127.0.0.1:${OAUTH_CALLBACK_PORT}${OAUTH_CALLBACK_PATH}`;
 
+const execFileAsync = promisify(execFile);
+
 /** Open the user's default browser to a URL (platform-appropriate). */
 async function openBrowser(url: string): Promise<void> {
+	const parsed = new URL(url);
+	if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+		throw new Error(`Refusing to open non-HTTP(S) OAuth URL protocol: ${parsed.protocol}`);
+	}
+	const safeUrl = parsed.toString();
 	const platform = process.platform;
-	const cmd = platform === "darwin" ? "open" : platform === "win32" ? "cmd" : "xdg-open";
-	const args = platform === "win32" ? ["/c", "start", "", url] : [url];
-	await execFile(cmd, args, { timeout: 10_000 });
+	if (platform === "win32") {
+		await execFileAsync("rundll32", ["url.dll,FileProtocolHandler", safeUrl], { timeout: 10_000 });
+		return;
+	}
+	const cmd = platform === "darwin" ? "open" : "xdg-open";
+	await execFileAsync(cmd, [safeUrl], { timeout: 10_000 });
 }
 
 /**

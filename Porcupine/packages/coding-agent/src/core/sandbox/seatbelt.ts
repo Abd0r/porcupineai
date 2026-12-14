@@ -44,6 +44,13 @@ function canonicalPath(p: string): string {
  * Paths are canonicalized because /tmp is a symlink to /private/tmp on macOS
  * and SBPL `subpath` filters match canonical paths.
  */
+function escapeSbplString(value: string): string {
+	if (/[\0\r\n]/.test(value)) {
+		throw new Error("Invalid control character in Seatbelt path");
+	}
+	return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
+
 export function buildSeatbeltProfile(
 	mode: SandboxWriteMode,
 	workspace: string,
@@ -60,7 +67,7 @@ export function buildSeatbeltProfile(
 		'(allow file-write* (literal "/dev/null") (literal "/dev/tty") (literal "/dev/dtracehelper"))',
 	];
 	if (mode === "workspace-write") {
-		const allow = [workspace, tmp, ...extraWritable].map(canonicalPath);
+		const allow = [workspace, tmp, ...extraWritable].map(canonicalPath).map(escapeSbplString);
 		lines.push(`(allow file-write* ${allow.map((p) => `(subpath "${p}")`).join(" ")})`);
 	}
 	return lines.join("\n");

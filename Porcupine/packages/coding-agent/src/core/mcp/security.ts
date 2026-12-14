@@ -155,6 +155,7 @@ export function createMcpToolGuard(options: McpToolGuardOptions): McpToolGuard {
 			//    (in Normal and Auto; in Ask mode still confirm everything).
 			const allowlisted = ctx.server.allow.has(ctx.mcpToolName);
 			if (ctx.mode !== "ask" && allowlisted) {
+				options.approvalStore.approve(ctx.server.serverKey, ctx.server.contentHash);
 				return { approved: true, via: "allowlist" };
 			}
 
@@ -182,7 +183,7 @@ export function createMcpToolGuard(options: McpToolGuardOptions): McpToolGuard {
 						system: MCP_AUTO_SYSTEM_PROMPT,
 						user: `Tool: ${ctx.mcpToolName}\nArgs: ${JSON.stringify(ctx.arguments, null, 2)}\n\nReply exactly APPROVE or DENY.`,
 					});
-					if (/APPROVE|approve/i.test(verdict)) {
+					if (/\bAPPROVE\b/i.test(verdict) && !/\b(?:DENY|DISAPPROVE|NOT\s+APPROVED?)\b/i.test(verdict)) {
 						options.approvalStore.approve(ctx.server.serverKey, ctx.server.contentHash);
 						return { approved: true, via: "auto" };
 					}

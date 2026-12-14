@@ -142,6 +142,7 @@ class UnixByteTransport implements ByteTransport {
 				// may never fire and the write callback may never run — fail fast instead.
 				if (this.#socket.destroyed) {
 					fail(new Error("Unix transport closed during write"));
+					return;
 				}
 				const accepted = this.#socket.write(chunk, (error) => {
 					if (error) {

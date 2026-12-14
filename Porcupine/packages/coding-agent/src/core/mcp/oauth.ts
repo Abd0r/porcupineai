@@ -403,7 +403,7 @@ export function createOAuthProvider(
 		return {
 			provider: new BrowserOAuthProvider(serverKey, cache),
 			kind: "browser",
-			authRequired: Boolean(oauth.clientId || oauth.scope),
+			authRequired: Boolean(oauth.clientId || oauth.scope) && !cache.has(serverKey),
 		};
 	}
 
