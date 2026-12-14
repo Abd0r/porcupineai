@@ -21,7 +21,8 @@
 		"clean": "shx rm -rf dist",
 		"build:rust": "cargo build --release && node scripts/copy-addon.mjs",
 		"build": "tsgo -p tsconfig.build.json",
-		"test": "cargo test"
+		"test": "node -e \"import('./dist/index.js').then((m) => { if (typeof m.loadNativeBinding !== 'function') process.exit(1); })\"",
+		"test:rust": "cargo test"
 	},
 	"engines": {
 		"node": ">=22.19.0"
