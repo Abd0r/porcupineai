@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "fs";
 import ignore from "ignore";
 import { basename, dirname, join, relative, resolve, sep } from "path";
 import { CONFIG_DIR_NAME, getAgentDir } from "../config.ts";
@@ -279,13 +279,73 @@ function loadSkillsFromDirInternal(
 	return { skills, diagnostics };
 }
 
+interface CachedSkillParse {
+	mtimeMs: number;
+	size: number;
+	skill: Skill | null;
+	diagnostics: ResourceDiagnostic[];
+}
+
+const skillFileCache = new Map<string, CachedSkillParse>();
+let diskSkillCacheLoadedPath: string | null = null;
+let diskSkillCacheDirty = false;
+
+function getDiskSkillCachePath(): string {
+	return join(getAgentDir(), ".skills-cache.json");
+}
+
+function ensureDiskSkillCacheLoaded(): void {
+	const cachePath = getDiskSkillCachePath();
+	if (diskSkillCacheLoadedPath === cachePath) return;
+	diskSkillCacheLoadedPath = cachePath;
+	try {
+		if (!existsSync(cachePath)) return;
+		const parsed = JSON.parse(readFileSync(cachePath, "utf-8")) as {
+			version?: number;
+			entries?: Record<string, CachedSkillParse>;
+		};
+		if (parsed?.version !== 1 || !parsed.entries) return;
+		for (const [key, entry] of Object.entries(parsed.entries)) {
+			if (entry && typeof entry.mtimeMs === "number" && typeof entry.size === "number") {
+				skillFileCache.set(key, entry);
+			}
+		}
+	} catch {
+		// Corrupt or unreadable cache: rebuild transparently
+	}
+}
+
+function flushDiskSkillCache(): void {
+	if (!diskSkillCacheDirty) return;
+	diskSkillCacheDirty = false;
+	try {
+		const cachePath = getDiskSkillCachePath();
+		mkdirSync(dirname(cachePath), { recursive: true });
+		const entries: Record<string, CachedSkillParse> = {};
+		for (const [key, value] of skillFileCache) {
+			entries[key] = value;
+		}
+		writeFileSync(cachePath, JSON.stringify({ version: 1, entries }));
+	} catch {
+		// Best-effort cache write
+	}
+}
+
 function loadSkillFromFile(
 	filePath: string,
 	source: string,
 ): { skill: Skill | null; diagnostics: ResourceDiagnostic[] } {
+	ensureDiskSkillCacheLoaded();
 	const diagnostics: ResourceDiagnostic[] = [];
 
 	try {
+		const stat = statSync(filePath);
+		const cacheKey = `${source}\0${filePath}`;
+		const cached = skillFileCache.get(cacheKey);
+		if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) {
+			return { skill: cached.skill, diagnostics: [...cached.diagnostics] };
+		}
+
 		const rawContent = readFileSync(filePath, "utf-8");
 		const { frontmatter } = parseFrontmatter<SkillFrontmatter>(rawContent);
 		const skillDir = dirname(filePath);
@@ -308,6 +368,13 @@ function loadSkillFromFile(
 
 		// Still load the skill even with warnings (unless description is completely missing)
 		if (!frontmatter.description || frontmatter.description.trim() === "") {
+			skillFileCache.set(cacheKey, {
+				mtimeMs: stat.mtimeMs,
+				size: stat.size,
+				skill: null,
+				diagnostics: [...diagnostics],
+			});
+			diskSkillCacheDirty = true;
 			return { skill: null, diagnostics };
 		}
 
@@ -318,19 +385,24 @@ function loadSkillFromFile(
 		const tagsRaw = frontmatter.tags;
 		const tags = Array.isArray(tagsRaw) ? tagsRaw.filter((t): t is string => typeof t === "string") : undefined;
 
-		return {
-			skill: {
-				name,
-				description: frontmatter.description,
-				filePath,
-				baseDir: skillDir,
-				sourceInfo: createSkillSourceInfo(filePath, skillDir, source),
-				disableModelInvocation: frontmatter["disable-model-invocation"] === true,
-				stack,
-				tags,
-			},
-			diagnostics,
+		const skill: Skill = {
+			name,
+			description: frontmatter.description,
+			filePath,
+			baseDir: skillDir,
+			sourceInfo: createSkillSourceInfo(filePath, skillDir, source),
+			disableModelInvocation: frontmatter["disable-model-invocation"] === true,
+			stack,
+			tags,
 		};
+		skillFileCache.set(cacheKey, {
+			mtimeMs: stat.mtimeMs,
+			size: stat.size,
+			skill,
+			diagnostics: [...diagnostics],
+		});
+		diskSkillCacheDirty = true;
+		return { skill, diagnostics };
 	} catch (error) {
 		const message = error instanceof Error ? error.message : "failed to parse skill file";
 		diagnostics.push({ type: "warning", message, path: filePath });
@@ -511,6 +583,7 @@ export function loadSkills(options: LoadSkillsOptions): LoadSkillsResult {
 		}
 	}
 
+	flushDiskSkillCache();
 	return {
 		skills: Array.from(skillMap.values()),
 		diagnostics: [...allDiagnostics, ...collisionDiagnostics],
