@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Abd0r/porcupineai/actions/workflows/ci.yml"><img src="https://github.com/Abd0r/porcupineai/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://www.npmjs.com/package/@porcupineai/porcupineai"><img src="https://img.shields.io/npm/v/@porcupineai/porcupineai" alt="npm version" /></a>
-  <a href="https://www.npmjs.com/package/@porcupineai/porcupineai"><img src="https://img.shields.io/npm/dt/@porcupineai/porcupineai" alt="npm downloads" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-FF7A33" alt="MIT License" /></a>
-  <a href="https://github.com/Abd0r/porcupineai"><img src="https://img.shields.io/github/stars/Abd0r/porcupineai" alt="GitHub stars" /></a>
+  <a href="https://github.com/Abd0r/porcupineai/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Abd0r/porcupineai/ci.yml?branch=main&style=flat-square&label=CI&labelColor=1C1C1F" alt="CI" /></a>
+  <a href="https://www.npmjs.com/package/@porcupineai/porcupineai"><img src="https://img.shields.io/npm/v/@porcupineai/porcupineai?style=flat-square&label=npm&labelColor=1C1C1F&color=FF7A33" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/@porcupineai/porcupineai"><img src="https://img.shields.io/npm/dt/@porcupineai/porcupineai?style=flat-square&label=downloads&labelColor=1C1C1F&color=3F3F46" alt="npm downloads" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF7A33?style=flat-square&labelColor=1C1C1F" alt="MIT License" /></a>
+  <a href="https://github.com/Abd0r/porcupineai"><img src="https://img.shields.io/github/stars/Abd0r/porcupineai?style=flat-square&label=stars&labelColor=1C1C1F&color=FF7A33" alt="GitHub stars" /></a>
 </p>
 
 <h3 align="center">The fast, token-efficient open-source terminal AI agent built for safe autonomy.</h3>
