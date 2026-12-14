@@ -99,7 +99,9 @@ export async function resizeImage(
 	if (typeof process.versions.bun === "string") {
 		try {
 			return await resizeImageInWorker("./src/utils/image-resize-worker.ts", inputBytes, mimeType, options);
-		} catch {}
+		} catch {
+			// Fall back to in-process photon-node resize if worker cannot spawn
+		}
 	}
 
 	try {

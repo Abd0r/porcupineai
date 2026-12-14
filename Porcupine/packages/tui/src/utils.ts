@@ -1,3 +1,4 @@
+import { loadNativeBinding } from "@porcupineai/native";
 import { eastAsianWidth } from "get-east-asian-width";
 
 // segmenters (shared instance)
@@ -72,6 +73,14 @@ function truncateFragmentToWidth(text: string, maxWidth: number): { text: string
 	if (isPrintableAscii(text)) {
 		const clipped = text.slice(0, maxWidth);
 		return { text: clipped, width: clipped.length };
+	}
+
+	const native = loadNativeBinding();
+	if (native) {
+		const fast = native.truncateFragmentFast(text, maxWidth);
+		if (fast !== null) {
+			return fast;
+		}
 	}
 
 	const hasAnsi = text.includes("\x1b");
@@ -246,6 +255,15 @@ export function visibleWidth(str: string): number {
 		return str.length;
 	}
 
+	// Fast native path: ASCII + ANSI/OSC/APC + tabs
+	const native = loadNativeBinding();
+	if (native) {
+		const fastWidth = native.visibleWidthFast(str);
+		if (fastWidth >= 0) {
+			return fastWidth;
+		}
+	}
+
 	// Check cache
 	const cached = widthCache.get(str);
 	if (cached !== undefined) {
@@ -296,6 +314,10 @@ export function visibleWidth(str: string): number {
 /** Remove ANSI, OSC, and APC control sequences while preserving visible text. */
 export function stripTerminalSequences(str: string): string {
 	if (!str.includes("\x1b")) return str;
+	const native = loadNativeBinding();
+	if (native) {
+		return native.stripTerminalSequences(str);
+	}
 	let result = "";
 	let i = 0;
 	while (i < str.length) {

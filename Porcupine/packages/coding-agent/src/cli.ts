@@ -8,10 +8,14 @@
 // MUST stay first: exits with an actionable message on an unsupported Node.js
 // before the module graph below import-evaluates `undici` (see cli/node-version.ts).
 import "./cli/node-version.ts";
-import { APP_NAME } from "./config.ts";
-import { configureHttpDispatcher } from "./core/http-dispatcher.ts";
-import { main } from "./main.ts";
+import { APP_NAME, VERSION } from "./config.ts";
 import { setProductEnvironment } from "./product-environment.ts";
+
+const rawArgs = process.argv.slice(2);
+if (rawArgs.length === 1 && (rawArgs[0] === "--version" || rawArgs[0] === "-v")) {
+	console.log(VERSION);
+	process.exit(0);
+}
 
 process.title = APP_NAME;
 setProductEnvironment("CODING_AGENT", "true");
@@ -47,11 +51,24 @@ process.on("unhandledRejection", (reason) => {
 	process.exitCode = 1;
 });
 
-// Configure undici's global dispatcher before provider SDKs issue requests.
-// Runtime settings are applied once SettingsManager has loaded global/project settings.
-configureHttpDispatcher();
+async function runCli(): Promise<void> {
+	if (rawArgs.length === 1 && (rawArgs[0] === "--help" || rawArgs[0] === "-h")) {
+		const { printHelp } = await import("./cli/args.ts");
+		printHelp();
+		process.exit(0);
+	}
 
-main(process.argv.slice(2)).catch((error) => {
+	// Configure undici's global dispatcher before provider SDKs issue requests.
+	// Runtime settings are applied once SettingsManager has loaded global/project settings.
+	const [{ configureHttpDispatcher }, { main }] = await Promise.all([
+		import("./core/http-dispatcher.ts"),
+		import("./main.ts"),
+	]);
+	configureHttpDispatcher();
+	await main(rawArgs);
+}
+
+runCli().catch((error) => {
 	const message = error instanceof Error ? error.message : String(error);
 	console.error(`Error: ${message}`);
 	process.exitCode = 1;
