@@ -1097,6 +1097,20 @@ export function truncateToWidth(
 		return finalizeTruncatedResult(text.slice(0, targetWidth), targetWidth, ellipsis, ellipsisWidth, maxWidth, pad);
 	}
 
+	const native = loadNativeBinding();
+	if (native) {
+		const fastWidth = native.visibleWidthFast(text);
+		if (fastWidth >= 0) {
+			if (fastWidth <= maxWidth) {
+				return pad ? text + " ".repeat(maxWidth - fastWidth) : text;
+			}
+			const clipped = native.truncateFragmentFast(text, maxWidth - ellipsisWidth);
+			if (clipped !== null) {
+				return finalizeTruncatedResult(clipped.text, clipped.width, ellipsis, ellipsisWidth, maxWidth, pad);
+			}
+		}
+	}
+
 	const targetWidth = maxWidth - ellipsisWidth;
 	let result = "";
 	let pendingAnsi = "";

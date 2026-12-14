@@ -7,24 +7,9 @@ import * as fs from "node:fs";
 import { createRequire } from "node:module";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import * as _bundledPorcupineAgentCore from "@porcupineai/agent-core";
 import type { Provider } from "@porcupineai/ai";
-import * as _bundledPorcupineAiCompat from "@porcupineai/ai/compat";
-import * as _bundledPorcupineAiOauth from "@porcupineai/ai/oauth";
-import * as _bundledPorcupineAiProviders from "@porcupineai/ai/providers/all";
 import type { KeyId } from "@porcupineai/tui";
-import * as _bundledPorcupineTui from "@porcupineai/tui";
-import { createJiti } from "jiti/static";
-// Static imports of packages that extensions may use.
-// These MUST be static so Bun bundles them into the compiled binary.
-// The virtualModules option then makes them available to extensions.
-import * as _bundledTypebox from "typebox";
-import * as _bundledTypeboxCompile from "typebox/compile";
-import * as _bundledTypeboxValue from "typebox/value";
 import { CONFIG_DIR_NAME, getAgentDir, isBunBinary } from "../../config.ts";
-// NOTE: This import works because loader.ts exports are NOT re-exported from index.ts,
-// avoiding a circular dependency. Extensions can import from @porcupineai/coding-agent.
-import * as _bundledPorcupineCodingAgent from "../../index.ts";
 import { resolvePath } from "../../utils/paths.ts";
 import { createEventBus, type EventBus } from "../event-bus.ts";
 import type { ExecOptions } from "../exec.ts";
@@ -46,32 +31,13 @@ import type {
 	ToolDefinition,
 } from "./types.ts";
 
-/** Modules available to extensions via virtualModules (for compiled Bun binary) */
-const VIRTUAL_MODULES: Record<string, unknown> = {
-	typebox: _bundledTypebox,
-	"typebox/compile": _bundledTypeboxCompile,
-	"typebox/value": _bundledTypeboxValue,
-	"@sinclair/typebox": _bundledTypebox,
-	"@sinclair/typebox/compile": _bundledTypeboxCompile,
-	"@sinclair/typebox/value": _bundledTypeboxValue,
-	"@porcupineai/agent-core": _bundledPorcupineAgentCore,
-	"@porcupineai/tui": _bundledPorcupineTui,
-	// Extensions resolve the porcupine-ai root to the compat entrypoint (a strict
-	// superset of the core entrypoint): existing extensions using the old
-	// global API keep working at runtime until compat is removed.
-	"@porcupineai/ai": _bundledPorcupineAiCompat,
-	"@porcupineai/ai/compat": _bundledPorcupineAiCompat,
-	"@porcupineai/ai/oauth": _bundledPorcupineAiOauth,
-	"@porcupineai/ai/providers/all": _bundledPorcupineAiProviders,
-	"@porcupineai/coding-agent": _bundledPorcupineCodingAgent,
-	"@mariozechner/porcupine-agent-core": _bundledPorcupineAgentCore,
-	"@mariozechner/porcupine-tui": _bundledPorcupineTui,
-	"@mariozechner/porcupine-ai": _bundledPorcupineAiCompat,
-	"@mariozechner/porcupine-ai/compat": _bundledPorcupineAiCompat,
-	"@mariozechner/porcupine-ai/oauth": _bundledPorcupineAiOauth,
-	"@mariozechner/porcupine-ai/providers/all": _bundledPorcupineAiProviders,
-	"@mariozechner/porcupine-coding-agent": _bundledPorcupineCodingAgent,
-};
+let _virtualModulesPromise: Promise<Record<string, unknown>> | null = null;
+function loadVirtualModules(): Promise<Record<string, unknown>> {
+	if (!_virtualModulesPromise) {
+		_virtualModulesPromise = import("./virtual-modules.ts").then((m) => m.VIRTUAL_MODULES);
+	}
+	return _virtualModulesPromise;
+}
 
 const require = createRequire(import.meta.url);
 
@@ -465,15 +431,17 @@ async function loadExtensionModule(extensionPath: string, cacheToken?: Extension
 		}
 	}
 
+	const { createJiti } = await import("jiti/static");
+	const jitiOptions = isBunBinary
+		? { virtualModules: await loadVirtualModules(), tryNative: false }
+		: isTypeScriptSourceRuntime
+			? { virtualModules: await loadVirtualModules(), tsconfigPaths: true }
+			: { alias: getAliases() };
 	const jiti = createJiti(import.meta.url, {
 		moduleCache: false,
 		// Bun uses modules embedded in the executable. Source TypeScript reuses the
 		// host-resolved modules and root tsconfig paths. Built Node uses dist aliases.
-		...(isBunBinary
-			? { virtualModules: VIRTUAL_MODULES, tryNative: false }
-			: isTypeScriptSourceRuntime
-				? { virtualModules: VIRTUAL_MODULES, tsconfigPaths: true }
-				: { alias: getAliases() }),
+		...jitiOptions,
 	});
 
 	const module = await jiti.import(extensionPath, { default: true });
