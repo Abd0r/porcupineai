@@ -54,6 +54,7 @@
 		"@porcupineai/agent-core": "^0.1.80",
 		"@porcupineai/ai": "^0.1.80",
 		"@porcupineai/client": "^0.1.80",
+		"@porcupineai/native": "^0.1.80",
 		"@porcupineai/protocol": "^0.1.80",
 		"@porcupineai/tui": "^0.1.80",
 		"@silvia-odwyer/photon-node": "0.3.4",
