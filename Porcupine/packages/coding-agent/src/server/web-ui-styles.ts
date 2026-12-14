@@ -66,6 +66,8 @@ SOFTWARE.
   --reading-width: clamp(var(--reading-min),64cqw,var(--reading-max));
   --composer-extra: 32px;
   --figure-height: 340px;
+  --motion-fast: 120ms;
+  --motion-ease: cubic-bezier(.2,.7,.2,1);
   --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   font: var(--body)/1.6 var(--font);
   -webkit-font-smoothing: antialiased;
