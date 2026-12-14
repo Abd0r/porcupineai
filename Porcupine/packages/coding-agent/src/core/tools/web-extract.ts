@@ -90,10 +90,9 @@ async function readBodyCapped(res: Response, maxBytes: number): Promise<string> 
 	let out = "";
 	for (const c of chunks) {
 		try {
-			out += decoder.decode(c);
+			out += decoder.decode(c, { stream: true });
 		} catch {
-			// A chunk split mid-codepoint at the cap: stop — do not emit an invalid
-			// partial character; the caller truncates further anyway.
+			// Invalid UTF-8 byte sequence: stop cleanly without emitting broken codepoints.
 			break;
 		}
 	}

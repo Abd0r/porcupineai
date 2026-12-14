@@ -61,7 +61,9 @@ function addIgnoreRules(ig: IgnoreMatcher, dir: string, rootDir: string): void {
 			if (patterns.length > 0) {
 				ig.add(patterns);
 			}
-		} catch {}
+		} catch {
+			// Ignore unreadable .gitignore/.ignore files during skill discovery
+		}
 	}
 }
 
@@ -274,7 +276,16 @@ function loadSkillsFromDirInternal(
 			}
 			diagnostics.push(...result.diagnostics);
 		}
-	} catch {}
+	} catch (error) {
+		const code = (error as NodeJS.ErrnoException | null)?.code;
+		if (code !== "ENOENT") {
+			diagnostics.push({
+				type: "warning",
+				message: `Failed to read skills directory: ${error instanceof Error ? error.message : String(error)}`,
+				path: dir,
+			});
+		}
+	}
 
 	return { skills, diagnostics };
 }

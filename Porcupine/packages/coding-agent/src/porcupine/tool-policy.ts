@@ -145,7 +145,17 @@ export function validateToolPolicy(entry: Partial<ToolPolicyEntry>): string[] {
 		if (binary === "find") {
 			const findArgs = entry.command.slice(1);
 			for (const arg of findArgs) {
-				if (arg === "-delete" || arg === "-exec" || arg === "-execdir" || arg === "-ok" || arg === "-okdir") {
+				if (
+					arg === "-delete" ||
+					arg === "-exec" ||
+					arg === "-execdir" ||
+					arg === "-ok" ||
+					arg === "-okdir" ||
+					arg === "-fprint" ||
+					arg === "-fprintf" ||
+					arg === "-fprint0" ||
+					arg === "-fls"
+				) {
 					errors.push(`denied: find primitive ${arg}`);
 				}
 			}
@@ -153,9 +163,22 @@ export function validateToolPolicy(entry: Partial<ToolPolicyEntry>): string[] {
 		// git: allow only read-only subcommands and refuse redirect/force variants.
 		if (binary === "git") {
 			const gitArgs = entry.command.slice(1);
-			// Global flags that can redirect or mutate configuration.
+			// Global flags that can redirect or mutate configuration (exact or `=`-attached forms).
 			for (const arg of gitArgs) {
-				if (arg === "-c" || arg === "-C" || arg === "--git-dir" || arg === "--exec-path") {
+				if (
+					arg === "-c" ||
+					arg.startsWith("-c") ||
+					arg === "-C" ||
+					arg.startsWith("-C") ||
+					arg === "--git-dir" ||
+					arg.startsWith("--git-dir=") ||
+					arg === "--exec-path" ||
+					arg.startsWith("--exec-path=") ||
+					arg === "--work-tree" ||
+					arg.startsWith("--work-tree=") ||
+					arg === "--config-env" ||
+					arg.startsWith("--config-env=")
+				) {
 					errors.push(`denied: git redirect/global flag ${arg}`);
 				}
 			}
@@ -171,8 +194,12 @@ export function validateToolPolicy(entry: Partial<ToolPolicyEntry>): string[] {
 						arg.includes("=") ||
 						arg === "--add" ||
 						arg === "--unset" ||
+						arg === "--unset-all" ||
 						arg === "--replace-all" ||
-						arg === "--remove-section"
+						arg === "--remove-section" ||
+						arg === "--rename-section" ||
+						arg === "--edit" ||
+						arg === "-e"
 					) {
 						errors.push(`denied: git config write: ${arg}`);
 					}

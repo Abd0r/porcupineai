@@ -1061,6 +1061,7 @@ export class SessionManager {
 	}
 
 	private _setSessionFile(sessionFile: string, preloadedFileEntries?: FileEntry[]): void {
+		this._flushPersistBuffer();
 		this.sessionFile = resolvePath(sessionFile);
 		if (existsSync(this.sessionFile)) {
 			this.fileEntries = preloadedFileEntries ?? loadEntriesFromFile(this.sessionFile);
@@ -1098,6 +1099,7 @@ export class SessionManager {
 	}
 
 	newSession(options?: NewSessionOptions): string | undefined {
+		this._flushPersistBuffer();
 		if (options?.id !== undefined) {
 			assertValidSessionId(options.id);
 		}
@@ -1259,6 +1261,7 @@ export class SessionManager {
 			clearTimeout(this.persistTimer);
 			this.persistTimer = null;
 		}
+		livePersistManagers.delete(this);
 		if (!this.persistBuffer.length) return;
 		// Entries already carry their trailing newline; join with no separator.
 		const lines = this.persistBuffer.join("");

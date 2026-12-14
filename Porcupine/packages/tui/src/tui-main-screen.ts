@@ -202,7 +202,9 @@ export class TuiMainScreen extends TuiBase implements TUI {
 			}
 			return;
 		}
-		this.previousRawLines = newLines;
+		// Never cache un-composited base lines while an overlay is active, or
+		// closing the last overlay will short-circuit repaint and leave a ghost overlay.
+		this.previousRawLines = this.hasOverlayEntries ? undefined : newLines;
 
 		// Mutating passes below (extractCursorPosition / applyLineResets) consume the
 		// returned array in place; copy it first so the shared render cache stays pristine.
