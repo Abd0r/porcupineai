@@ -368,9 +368,14 @@ function nextLineBreakIndex(text: string): number {
 	return Math.min(carriageReturnIndex, newlineIndex);
 }
 
-function consumeLine(text: string): { line: string; rest: string } | null {
+function consumeLine(text: string, isFinal = false): { line: string; rest: string } | null {
 	const lineBreakIndex = nextLineBreakIndex(text);
 	if (lineBreakIndex === -1) {
+		return null;
+	}
+	// If a chunk ends with `\r`, defer consuming it until the next chunk arrives so
+	// a chunk-split `\r\n` is not misread as two separate line breaks.
+	if (!isFinal && text[lineBreakIndex] === "\r" && lineBreakIndex === text.length - 1) {
 		return null;
 	}
 

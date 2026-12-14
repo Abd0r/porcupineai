@@ -23,6 +23,7 @@ describe("package commands", () => {
 	let originalPath: string | undefined;
 	let originalExitCode: typeof process.exitCode;
 	let originalExecPath: string;
+	let originalUpdateCachePath: string | undefined;
 
 	function getNewerPatchVersion(): string {
 		const [major = "0", minor = "0", patch = "0"] = VERSION.split(".");
@@ -68,6 +69,7 @@ describe("package commands", () => {
 		originalPath = process.env.PATH;
 		originalExitCode = process.exitCode;
 		originalExecPath = process.execPath;
+		originalUpdateCachePath = process.env.PORCUPINE_UPDATE_CACHE_PATH;
 		process.exitCode = undefined;
 		vi.spyOn(process, "exit").mockImplementation(((code?: string | number | null) => {
 			if (code === undefined || code === null || Number(code) === 0) {
@@ -78,6 +80,7 @@ describe("package commands", () => {
 			return undefined as never;
 		}) as typeof process.exit);
 		process.env[ENV_AGENT_DIR] = agentDir;
+		process.env.PORCUPINE_UPDATE_CACHE_PATH = join(tempDir, "version-cache.json");
 		process.chdir(projectDir);
 	});
 
@@ -102,6 +105,11 @@ describe("package commands", () => {
 			process.env.PATH = originalPath;
 		}
 		Object.defineProperty(process, "execPath", { value: originalExecPath, configurable: true });
+		if (originalUpdateCachePath === undefined) {
+			delete process.env.PORCUPINE_UPDATE_CACHE_PATH;
+		} else {
+			process.env.PORCUPINE_UPDATE_CACHE_PATH = originalUpdateCachePath;
+		}
 		rmSync(tempDir, { recursive: true, force: true });
 	});
 

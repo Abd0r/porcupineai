@@ -808,6 +808,13 @@ export async function runRpcMode(runtimeHost: AgentSessionRuntime): Promise<neve
 			return;
 		}
 
+		// Validate parsed JSON is a non-null plain object before treating it as an RpcCommand.
+		if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+			output(error(undefined, "parse", "Expected a JSON object command"));
+			await waitForRawStdoutBackpressure();
+			return;
+		}
+
 		const command = parsed as RpcCommand;
 		try {
 			const response = await handleCommand(command);
@@ -819,8 +826,8 @@ export async function runRpcMode(runtimeHost: AgentSessionRuntime): Promise<neve
 		} catch (commandError: unknown) {
 			output(
 				error(
-					command.id,
-					command.type,
+					command?.id,
+					typeof command?.type === "string" ? command.type : "unknown",
 					commandError instanceof Error ? commandError.message : String(commandError),
 				),
 			);
@@ -828,20 +835,45 @@ export async function runRpcMode(runtimeHost: AgentSessionRuntime): Promise<neve
 		}
 	};
 
-	const onInputEnd = () => {
-		void shutdown();
-	};
-	process.stdin.on("end", onInputEnd);
-
 	detachInput = (() => {
 		let tail: Promise<void> = Promise.resolve();
 		const detachJsonl = attachJsonlLineReader(process.stdin, (line) => {
-			// Serialize line handling through a promise chain so concurrent commands
-			// (e.g. two pipe commands in one stdin chunk) never race on shared session
-			// state (rebindSession / command ordering). Each line runs only after the
-			// previous one fully settles.
-			tail = tail.then(() => handleInputLine(line));
+			// Handle extension_ui_response out-of-band so an active command waiting on a
+			// dialog promise never deadlocks behind `tail`.
+			const trimmed = line.trim();
+			if (trimmed.includes('"extension_ui_response"')) {
+				try {
+					const parsed = JSON.parse(trimmed) as unknown;
+					if (
+						typeof parsed === "object" &&
+						parsed !== null &&
+						"type" in parsed &&
+						(parsed as { type?: unknown }).type === "extension_ui_response"
+					) {
+						const response = parsed as RpcExtensionUIResponse;
+						const pending = pendingExtensionRequests.get(response.id);
+						if (pending) {
+							pendingExtensionRequests.delete(response.id);
+							pending.resolve(response);
+						}
+						return;
+					}
+				} catch {
+					// Fall through to normal line parser for error reporting
+				}
+			}
+			// Serialize command handling through a promise chain so concurrent commands
+			// never race on shared session state; catch rejections so `tail` never wedges.
+			tail = tail
+				.then(() => handleInputLine(line))
+				.catch((err) => {
+					output(error(undefined, "internal", err instanceof Error ? err.message : String(err)));
+				});
 		});
+		const onInputEnd = () => {
+			void tail.finally(() => shutdown());
+		};
+		process.stdin.on("end", onInputEnd);
 		return () => {
 			detachJsonl();
 			process.stdin.off("end", onInputEnd);
