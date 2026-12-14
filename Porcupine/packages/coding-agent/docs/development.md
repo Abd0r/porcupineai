@@ -20,6 +20,12 @@ Run from source:
 
 The script can be run from any directory. Porcupine keeps the caller's current working directory.
 
+## CLI boot
+
+`porcupine --version` / `-v` prints `VERSION` from `src/cli.ts` and exits before importing `main.ts`. `--help` / `-h` dynamic-imports `printHelp` only. Full boot still loads `main.ts`, then dynamic-imports the mode that actually runs (`interactive`, `print`, `rpc`, `serve`) plus one-shot paths (session picker, package/config/update, HTML export, list-models).
+
+Extension `virtualModules` (TypeBox, `@porcupineai/ai`, TUI, coding-agent barrel) live in `src/core/extensions/virtual-modules.ts` and load only when jiti needs them (Bun binary or TypeScript source). Compiled Node uses aliases and does not evaluate that module on startup.
+
 ## Forking / Rebranding
 
 Configure via `package.json`:

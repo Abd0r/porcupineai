@@ -20,11 +20,8 @@ import {
 } from "./cli/credential-print.ts";
 import { processFileArguments } from "./cli/file-processor.ts";
 import { buildInitialMessage } from "./cli/initial-message.ts";
-import { listModels } from "./cli/list-models.ts";
 import { createProjectTrustContext } from "./cli/project-trust.ts";
-import { selectSession } from "./cli/session-picker.ts";
 import { shouldRunFirstTimeSetup, showFirstTimeSetup, showStartupSelector } from "./cli/startup-ui.ts";
-import { runSyncCommand, runUpdateCommand } from "./cli/update-command.ts";
 import { APP_NAME, ENV_SESSION_DIR, expandTildePath, getAgentDir, getPackageDir, VERSION } from "./config.ts";
 import { type CreateAgentSessionRuntimeFactory, createAgentSessionRuntime } from "./core/agent-session-runtime.ts";
 import {
@@ -33,7 +30,6 @@ import {
 	createAgentSessionServices,
 } from "./core/agent-session-services.ts";
 import { formatNoModelsAvailableMessage } from "./core/auth-guidance.ts";
-import { exportFromFile } from "./core/export-html/index.ts";
 import type { InlineExtension } from "./core/extensions/types.ts";
 import { applyHttpProxySettings, configureHttpDispatcher } from "./core/http-dispatcher.ts";
 import { resolveCliModel, resolveModelScope, type ScopedModel } from "./core/model-resolver.ts";
@@ -53,9 +49,7 @@ import { printTimings, resetTimings, time } from "./core/timings.ts";
 import { hasTrustRequiringProjectResources, ProjectTrustStore } from "./core/trust-manager.ts";
 import { builtInExtensions } from "./extensions/index.ts";
 import { runMigrations, showDeprecationWarnings } from "./migrations.ts";
-import { InteractiveMode, runPrintMode, runRpcMode, runServeMode } from "./modes/index.ts";
 import { initTheme, stopThemeWatcher } from "./modes/interactive/theme/theme.ts";
-import { handleConfigCommand, handlePackageCommand } from "./package-manager-cli.ts";
 import { loadAgentEnvFile } from "./porcupine/env-file.ts";
 import { loadUserToolDefinitions } from "./porcupine/user-tools.ts";
 import { getProductEnvironment, setProductEnvironment } from "./product-environment.ts";
@@ -380,6 +374,7 @@ export async function createSessionManager(
 
 	if (parsed.resume) {
 		try {
+			const { selectSession } = await import("./cli/session-picker.ts");
 			const selectedPath = await selectSession(
 				(onProgress) => SessionManager.list(cwd, sessionDir, onProgress),
 				(onProgress) => SessionManager.listAll(sessionDir, onProgress),
@@ -553,33 +548,52 @@ export async function main(args: string[], options?: MainOptions) {
 	applyHttpProxySettings(bootstrapSettingsManager.getGlobalSettings().httpProxy);
 	configureHttpDispatcher();
 
-	if (await handlePackageCommand(args, { extensionFactories })) {
-		const exitCode = process.exitCode ?? 0;
-		if (process.platform === "win32" && exitCode === 0 && args[0] === "update") {
-			// We normally prefer process.exit(0) for package commands so bad extensions cannot keep
-			// one-shot commands alive. On Windows, Node can assert after fetch() if process.exit(0)
-			// runs during teardown; let successful `porcupine update` drain naturally instead.
-			// https://github.com/nodejs/node/issues/56645
+	const firstArg = args[0];
+	const isPackageSubcommand =
+		firstArg === "install" ||
+		firstArg === "remove" ||
+		firstArg === "uninstall" ||
+		firstArg === "update" ||
+		firstArg === "list";
+	if (isPackageSubcommand) {
+		const { handlePackageCommand } = await import("./package-manager-cli.ts");
+		if (await handlePackageCommand(args, { extensionFactories })) {
+			const exitCode = process.exitCode ?? 0;
+			if (process.platform === "win32" && exitCode === 0 && args[0] === "update") {
+				// We normally prefer process.exit(0) for package commands so bad extensions cannot keep
+				// one-shot commands alive. On Windows, Node can assert after fetch() if process.exit(0)
+				// runs during teardown; let successful `porcupine update` drain naturally instead.
+				// https://github.com/nodejs/node/issues/56645
+				return;
+			}
+			process.exit(exitCode);
 			return;
 		}
-		process.exit(exitCode);
-		return;
 	}
 
-	if (await handleConfigCommand(args, { extensionFactories })) {
-		return;
+	if (firstArg === "config") {
+		const { handleConfigCommand } = await import("./package-manager-cli.ts");
+		if (await handleConfigCommand(args, { extensionFactories })) {
+			return;
+		}
 	}
 
 	if (await runCredentialPrintCommand(args)) {
 		return;
 	}
 
-	if (await runUpdateCommand(args)) {
-		return;
+	if (firstArg === "update" || firstArg === "upgrade") {
+		const { runUpdateCommand } = await import("./cli/update-command.ts");
+		if (await runUpdateCommand(args)) {
+			return;
+		}
 	}
 
-	if (await runSyncCommand(args)) {
-		return;
+	if (firstArg === "sync") {
+		const { runSyncCommand } = await import("./cli/update-command.ts");
+		if (await runSyncCommand(args)) {
+			return;
+		}
 	}
 
 	const parsed = parseArgs(args);
@@ -603,6 +617,7 @@ export async function main(args: string[], options?: MainOptions) {
 		let result: string;
 		try {
 			const outputPath = parsed.messages.length > 0 ? parsed.messages[0] : undefined;
+			const { exportFromFile } = await import("./core/export-html/index.ts");
 			result = await exportFromFile(parsed.export, outputPath);
 		} catch (error: unknown) {
 			const message = error instanceof Error ? error.message : "Failed to export session";
@@ -844,6 +859,7 @@ export async function main(args: string[], options?: MainOptions) {
 
 	if (parsed.listModels !== undefined) {
 		const searchPattern = typeof parsed.listModels === "string" ? parsed.listModels : undefined;
+		const { listModels } = await import("./cli/list-models.ts");
 		await listModels(modelRuntime, searchPattern);
 		process.exit(0);
 	}
@@ -900,10 +916,12 @@ export async function main(args: string[], options?: MainOptions) {
 
 	if (appMode === "rpc") {
 		printTimings();
+		const { runRpcMode } = await import("./modes/rpc/rpc-mode.ts");
 		await runRpcMode(runtime);
 	} else if (appMode === "serve") {
 		// Serve mode: headless HTTP API. Defaults to loopback without a token.
 		printTimings();
+		const { runServeMode } = await import("./modes/serve-mode.ts");
 		const exitCode = await runServeMode(runtime, {
 			gui: parsed.gui,
 			port: parsed.port,
@@ -917,6 +935,7 @@ export async function main(args: string[], options?: MainOptions) {
 		}
 		return;
 	} else if (appMode === "interactive") {
+		const { InteractiveMode } = await import("./modes/interactive/interactive-mode.ts");
 		const interactiveMode = new InteractiveMode(runtime, {
 			migratedProviders,
 			modelFallbackMessage,
@@ -949,6 +968,7 @@ export async function main(args: string[], options?: MainOptions) {
 		await interactiveMode.run();
 	} else {
 		printTimings();
+		const { runPrintMode } = await import("./modes/print-mode.ts");
 		const exitCode = await runPrintMode(runtime, {
 			mode: toPrintOutputMode(appMode),
 			messages: parsed.messages,
