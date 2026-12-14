@@ -34,7 +34,12 @@ export const WORKBENCH_PET_STYLES = `
 
 .pet-bubble { position: relative; margin-bottom: 12px; padding: 4px 10px; border: var(--unit) solid var(--line); border-radius: var(--r1); background: var(--elevated, var(--surface)); color: var(--muted); font-size: 12px; line-height: 1.3; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 10px rgb(0 0 0 / 22%); animation: pet-bubble-in var(--motion-fast) var(--motion-ease) both; }
 .pet-bubble::before { content: ''; position: absolute; left: -5px; bottom: 5px; width: 4px; height: 4px; background: var(--elevated, var(--surface)); border-left: var(--unit) solid var(--line); border-bottom: var(--unit) solid var(--line); transform: rotate(45deg); }
-.composer-pet[data-state="thinking"] .pet-bubble { border-color: var(--reasoning, var(--accent)); color: var(--reasoning, var(--accent)); }
+.composer-pet[data-state="thinking"] .pet-bubble { border-color: var(--reasoning, var(--accent)); color: var(--reasoning, var(--accent)); border-radius: 14px; padding: 5px 12px; margin-bottom: 18px; margin-left: 4px; box-shadow: 0 -2px 0 -1px var(--elevated, var(--surface)), 0 2px 10px rgb(0 0 0 / 22%); animation: pet-cloud-float 2.2s ease-in-out infinite; }
+.composer-pet[data-state="thinking"] .pet-bubble::before { content: ''; position: absolute; left: -9px; bottom: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--elevated, var(--surface)); border: var(--unit) solid var(--reasoning, var(--accent)); transform: none; }
+.composer-pet[data-state="thinking"] .pet-bubble::after { content: ''; position: absolute; left: -16px; bottom: -6px; width: 4px; height: 4px; border-radius: 50%; background: var(--elevated, var(--surface)); border: var(--unit) solid var(--reasoning, var(--accent)); }
+:root[data-theme="pixel"] .composer-pet[data-state="thinking"] .pet-bubble { border-radius: 0; box-shadow: 0 -3px 0 0 var(--elevated, var(--surface)), 0 -5px 0 -2px var(--reasoning, var(--accent)), 2px 2px 0 var(--line-soft); }
+:root[data-theme="pixel"] .composer-pet[data-state="thinking"] .pet-bubble::before { left: -9px; bottom: -2px; width: 5px; height: 5px; background: var(--elevated, var(--surface)); border: 2px solid var(--reasoning, var(--accent)); }
+:root[data-theme="pixel"] .composer-pet[data-state="thinking"] .pet-bubble::after { left: -16px; bottom: -6px; width: 3px; height: 3px; background: var(--reasoning, var(--accent)); border: 0; }
 .composer-pet[data-state="working"] .pet-bubble { border-color: var(--accent); color: var(--text); }
 .composer-pet[data-state="done"] .pet-bubble { border-color: var(--success, var(--accent)); color: var(--success, var(--accent)); margin-left: -30px; }
 :root[data-theme="pixel"] .pet-bubble { box-shadow: 2px 2px 0 var(--line-soft); border-radius: 0; }
@@ -77,6 +82,7 @@ export const WORKBENCH_PET_STYLES = `
 @media (prefers-reduced-motion: reduce) { .composer-pet * { animation: none !important; transition: none !important; } }
 
 @keyframes pet-bubble-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pet-cloud-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 @keyframes pet-breathe { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-.5px); } }
 @keyframes pet-ponder { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1px) rotate(-2deg); } }
 @keyframes pet-blink { 0%,92%,100% { transform: scaleY(1); } 95%,97% { transform: scaleY(.1); } }
