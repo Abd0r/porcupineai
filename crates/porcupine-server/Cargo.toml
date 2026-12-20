@@ -1,0 +1,30 @@
+[package]
+name = "porcupine-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+porcupine-core.workspace = true
+porcupine-ai.workspace = true
+porcupine-auth.workspace = true
+porcupine-storage.workspace = true
+porcupine-agent.workspace = true
+porcupine-tools.workspace = true
+porcupine-sandbox.workspace = true
+axum.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tower-http.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+futures-util.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+tracing.workspace = true
+async-trait.workspace = true
+reqwest.workspace = true
+tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }
+
+[dev-dependencies]
+tempfile.workspace = true

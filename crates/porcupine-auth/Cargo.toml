@@ -1,0 +1,28 @@
+[package]
+name = "porcupine-auth"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+keychain = ["keyring"]
+
+[dependencies]
+porcupine-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+sha2.workspace = true
+rand.workspace = true
+url.workspace = true
+reqwest.workspace = true
+chrono.workspace = true
+keyring = { version = "3", features = ["apple-native"], optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
