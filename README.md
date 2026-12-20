@@ -1,109 +1,100 @@
 <p align="center">
-  <img src="Porcupine/packages/coding-agent/assets/porcupine-banner.png" alt="Porcupine" width="720" />
+  <img src="assets/porcupine-demo.gif" alt="PORCUPINE — Native Rust AI Agentic Harness Live TUI Demo" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/Abd0r/porcupineai/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Abd0r/porcupineai/ci.yml?branch=main&style=flat-square&label=CI&labelColor=1C1C1F" alt="CI" /></a>
-  <a href="https://www.npmjs.com/package/@porcupineai/porcupineai"><img src="https://img.shields.io/npm/v/@porcupineai/porcupineai?style=flat-square&label=npm&labelColor=1C1C1F&color=FF7A33" alt="npm version" /></a>
-  <a href="https://www.npmjs.com/package/@porcupineai/porcupineai"><img src="https://img.shields.io/npm/dt/@porcupineai/porcupineai?style=flat-square&label=downloads&labelColor=1C1C1F&color=3F3F46" alt="npm downloads" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF7A33?style=flat-square&labelColor=1C1C1F" alt="MIT License" /></a>
-  <a href="https://github.com/Abd0r/porcupineai"><img src="https://img.shields.io/github/stars/Abd0r/porcupineai?style=flat-square&label=stars&labelColor=1C1C1F&color=FF7A33" alt="GitHub stars" /></a>
+  <strong>A blazing-fast, pure-Rust terminal AI agentic harness.</strong>
 </p>
 
-<h3 align="center">The fast, token-efficient open-source terminal AI agent built for safe autonomy.</h3>
-
-<p align="center">
-  <a href="#quick-start"><strong>Quick start</strong></a> ·
-  <a href="#efficiency">Efficiency</a> ·
-  <a href="#autonomy-and-safety">Safety</a> ·
-  <a href="#evaluation">Evaluation</a> ·
-  <a href="#documentation">Docs</a>
-</p>
-
-<p align="center">
-  Built on <a href="https://github.com/earendil-works/pi">Pi</a> (MIT).
-</p>
+Cold starts in **~5 ms**, renders at **120 FPS**, and ships as a single native binary with zero Node.js/Python runtime overhead — built for daily-driver coding, autonomous research, multi-agent orchestration, MCP connectors, and remote Discord control.
 
 ---
 
-## Quick start
+## Highlights
 
-Requires **Node.js 22.19+**.
+- **Native 120 FPS Cockpit TUI**: Ember Neon + 7 curated high-contrast Obsidian & Alabaster themes (`/theme`), live markdown & syntax highlighting, diff coloring, mouse drag/word/line selection, draggable scrollbar, `Ctrl+K` command palette, `Ctrl+F` transcript search, `@file` fuzzy mentions, inline `!cmd`/`!!cmd`, `Ctrl+G` external `$EDITOR`, and `Ctrl+V` clipboard image paste.
+- **Multi-Provider & Auto-Syncing Model Registry**: Supports Anthropic (API key + Claude OAuth), OpenAI (Chat + Responses + Codex), Google Gemini, DeepSeek, Groq, Mistral, xAI, OpenRouter, OpenCode, and 30+ catalog providers — automatically syncing new models and reasoning modes from `models.dev` in the background every 6 hours.
+- **Aggressive Token Optimization & Prompt Caching**: Byte-frozen system prompt prefix, rolling Anthropic/OpenAI/Gemini prompt caching, deferred tool loading (`capability_search` + `invoke_tool`), 100k hysteresis ceiling + LLM checkpoint summarization, automatic context-overflow recovery, and `/tokens` live cache diagnostics.
+- **Unlimited-Step Subagent Swarm**: Detached subagents that survive Main Agent cancellation (`/kill @<name>` to stop), 12 auto-assigned names (`@atlas`, `@nova`, `@quill`, …), named profiles (`@explore`, `@architect`, `@reviewer`), depth-2 nesting, direct live `steer` injection between workers & Main Agent, and configurable concurrency/model/thinking in `/settings`.
+- **Fearless Workspace Snapshots**: Shadow-git `/undo`, `/redo`, `/diff`, and `/rewind <turn#>` that roll back both conversation history and disk files without touching your `.git` repository.
+- **MCP Ecosystem & OAuth**: 20-connector built-in catalog (Gmail, Google Calendar/Drive, Notion, GitHub, Linear, Slack, Postgres, Supabase, Cloudflare, Stripe, Playwright, Figma, …) with RFC 9728/8414 OAuth + PKCE + automatic `SKILL.md` syncing, layered `mcp.json` support, and hardline SQL/shell/credential guards.
+- **Always-On Proactivity, Triggers & Discord Bridge**: `HEARTBEAT.md` periodic check-ins (`/proactive`), event-driven file/cmd/MCP triggers (`/trigger`), scheduled persistent tasks (`/tasks`, `/remind`), and a real-time Discord Gateway bridge with live editable tool-activity feeds, 60s heartbeats, compaction notices, reactions, and full `/commands` support.
+- **Safety & OS Sandboxing**: POSIX shell AST policy engine, `Ask | Normal | Auto` modes (`Ctrl+M` / `Shift+Tab`), fail-closed LLM auto-gate with circuit breaker + write-then-execute script scanning, macOS Seatbelt / Linux `bwrap` network-isolated sandboxing, and secret-redacting logs.
 
-```bash
-npm install -g @porcupineai/porcupineai
-porcupine
-```
+---
 
-Inside the TUI, connect a provider (Cline offers a free route) and pick a model:
+## Install
 
-```text
-/login cline
-/model
-```
-
-<details>
-<summary><strong>Build from source</strong></summary>
+Requires Rust 1.85+ (`rustup`).
 
 ```bash
 git clone https://github.com/Abd0r/porcupineai.git
-cd porcupineai/Porcupine
-npm install --ignore-scripts
-npm run build
-npm link
+cd porcupineai
+cargo install --path crates/porcupine-cli --locked
 ```
 
-</details>
+This installs the `porcupine` binary into `~/.cargo/bin/porcupine`.
 
-## What makes Porcupine different
+### Quick Start
 
-- **Safe, tunable autonomy** — Switch between **Ask**, **Normal**, and **Auto** (`/modes`) without conflating reasoning effort (`/reasoning`, `/adaptive`) with permissions. Hardline destructive commands stay blocked in every mode.
-- **Engineered for efficiency** — Under **10K Turn-0 tokens** with all 16 default tools active, **<4K tokens** across 20-turn tool history via turn-aware micro-compaction, day-stable provider prompt caching, and compiled protocol codecs.
-- **Parallel sub-agents & Web of Thoughts** — Delegate isolated work to background workers (up to 3 concurrent by default, hard step budgets, live steering via `send_to_subagent`, instant report injection).
-- **One session, any surface** — Terminal TUI (Ember Neon default dark theme), Telegram/Discord/iMessage allowlist-gated bridges, `porcupine serve` HTTP/SSE API, `--headless` CI mode, RPC/JSONL, and Node.js SDK.
-- **Always-fresh models & open ecosystem** — Built-in model lists auto-update in the background via `models.dev` (single coalesced fetch, 0 ms startup cost, offline fallback). Extend via 18 capability stacks, `SKILL.md` skills, MCP, and TypeScript extensions.
+```bash
+# Authenticate with your provider (OAuth or API key)
+porcupine login anthropic
+porcupine login openai
 
-## Efficiency
+# Launch the interactive Cockpit TUI
+porcupine
 
-| Layer | Design | Measured result |
-|---|---|---|
-| **Turn-0 context** | Deduplicated prompt/tool prose, compact JSON schemas, bounded `AGENTS.md` with heading outlines | **~9,019 tokens** with all 16 default tools (**-59%**) |
-| **20-turn tool history** | Turn-aware 2-tier micro-compaction + duplicate-read dedup (keeps latest turn, parallel reads, errors, and disk JSONL lossless) | **~3,746 tokens** (**-90.9%** vs ~41K raw) |
-| **Prompt caching** | Day-stable system prefix + read-only `capability_search` + native Anthropic, OpenAI/Azure, Bedrock, and Mistral caching | High cross-turn & cross-session cache hits |
-| **Runtime & protocol** | Compiled TypeBox codecs, Node 22 V8 compile cache, `mtime`-cached skills, `O(1)` session resume | **3.9×–4.9×** faster CBOR, **-37.6%** warm boot, `0.78 ms` resume |
+# Single-shot headless mode (supports piped stdin)
+porcupine -p "Explain crates/porcupine-agent/src/runtime.rs"
+git diff | porcupine -p "Review these changes"
 
-## Autonomy and safety
+# Start the headless HTTP + WebSocket server (optional --token auth)
+porcupine serve --port 8787 --token "$PORCUPINE_SERVER_TOKEN"
 
-| Mode | Behavior |
+# Attach a native TUI to a running server
+porcupine attach http://127.0.0.1:8787
+```
+
+---
+
+## Essential Keybindings & Commands
+
+| Shortcut | Action |
 |---|---|
-| **Ask** | Confirms every shell command and file mutation |
-| **Normal** | Runs safe ops and direct edits; confirms flagged shell actions |
-| **Auto** | Works autonomously with a fail-closed LLM safety gate on flagged shell actions |
+| `Ctrl+M` / `Shift+Tab` | Cycle safety mode (`ASK` / `NORMAL` / `AUTO`) |
+| `Shift+R` | Cycle active model's supported reasoning/thinking levels |
+| `Ctrl+K` / `Ctrl+P` | Command palette |
+| `Ctrl+F` | Incremental in-transcript search |
+| `Ctrl+Enter` | Inject live steering mid-turn |
+| `Ctrl+T` / `Ctrl+O` | Toggle thinking / tool-card expansion |
+| `Ctrl+B` | Cycle HUD layout (`cockpit` / `compact` / `minimal`) |
+| `Ctrl+G` | Edit prompt in `$VISUAL` / `$EDITOR` |
+| `Ctrl+V` | Attach clipboard image (vision models) |
+| `!cmd` / `!!cmd` | Run inline shell command (`!!` stays local-only) |
 
-Porcupine runs native-first with your local permissions (project trust is not a sandbox). Use `/sandbox on` for a Gondolin micro-VM, or Docker/OpenShell for isolated runs. See [Security](Porcupine/packages/coding-agent/docs/security.md).
+Common slash commands: `/model`, `/thinking`, `/theme`, `/settings`, `/tokens`, `/compact`, `/new`, `/resume`, `/tree`, `/undo`, `/redo`, `/diff`, `/rewind`, `/mcp`, `/subagents`, `/kill @name`, `/tasks`, `/remind`, `/proactive`, `/trigger`, `/learning`, `/memory`, `/help`.
 
-## Evaluation
+---
 
-| Suite | Result | Details |
-|---|---:|---|
-| **Aider Polyglot** | **194/225 (86.2%)** | 6 languages, hidden tests restored post-run · [Results](benchmarks/polyglot/README.md) |
-| **Terminal-Bench 2.1** | **45/54 clean passes** | 35/89 unscored due to benchmark-rig failures · [Results](benchmarks/tbench/README.md) |
+## Workspace Architecture
 
-*Measured with DeepSeek V4 Flash through the Porcupine harness.*
+```text
+crates/
+├── porcupine-core      # Shared types, config, models, events, errors
+├── porcupine-ai        # Multi-provider streaming engine, SSE, models.dev catalog
+├── porcupine-auth      # OAuth PKCE/Device-Code, 0600 auth store, secret redaction
+├── porcupine-sandbox   # POSIX shell AST parser, policy engine, Seatbelt/bwrap
+├── porcupine-storage   # SQLite WAL + FTS5 session store, shadow-git snapshots
+├── porcupine-tools     # Core tools, LSP, repo_map, bg shell, MCP bridge, tasks
+├── porcupine-agent     # Agent runtime, compaction, subagents, distiller, auto-gate
+├── porcupine-tui       # 120 FPS hand-rolled ratatui Cockpit HUD
+├── porcupine-server    # Axum HTTP/SSE/WS server, MCP client/OAuth/catalog, Discord/bridges
+└── porcupine-cli       # `porcupine` binary, TUI loop, serve, attach, macOS daemon
+```
 
-## Documentation
+---
 
-- **Getting started:** [Quickstart](Porcupine/packages/coding-agent/docs/quickstart.md) · [Usage](Porcupine/packages/coding-agent/docs/usage.md) · [Providers](Porcupine/packages/coding-agent/docs/providers.md) · [llama.cpp](Porcupine/packages/coding-agent/docs/llama-cpp.md)
-- **Capabilities:** [Stacks](Porcupine/packages/coding-agent/docs/stacks.md) · [Sub-agents](Porcupine/packages/coding-agent/docs/subagents.md) · [Browser](Porcupine/packages/coding-agent/docs/browser.md) · [MCP](Porcupine/packages/coding-agent/docs/mcp.md) · [Skills](Porcupine/packages/coding-agent/docs/skills.md) · [Extensions](Porcupine/packages/coding-agent/docs/extensions.md)
-- **Surfaces & config:** [Messaging](Porcupine/packages/coding-agent/docs/messaging.md) · [Server API](Porcupine/packages/coding-agent/docs/server.md) · [SDK](Porcupine/packages/coding-agent/docs/sdk.md) · [Themes](Porcupine/packages/coding-agent/docs/themes.md) · [Settings](Porcupine/packages/coding-agent/docs/settings.md) · [Full index](Porcupine/packages/coding-agent/docs/index.md)
+## License
 
-## Contributing & License
-
-Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Released under the [MIT License](LICENSE).
-
-<p align="center">
-  <a href="https://github.com/Abd0r/porcupineai">GitHub</a> ·
-  <a href="https://www.npmjs.com/package/@porcupineai/porcupineai">npm</a> ·
-  <a href="https://github.com/Abd0r/porcupineai/releases">Releases</a> ·
-  <a href="https://x.com/SyedAbdurR2hman">@SyedAbdurR2hman</a>
-</p>
+MIT © 2026 Syed Abdur Rehman

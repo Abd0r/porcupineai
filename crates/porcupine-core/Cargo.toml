@@ -1,0 +1,17 @@
+[package]
+name = "porcupine-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Frozen shared domain contract for porcupine-rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+async-trait.workspace = true
+tokio = { version = "1", features = ["sync", "rt"] }
+tokio-util.workspace = true
+tracing.workspace = true

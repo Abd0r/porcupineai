@@ -1,0 +1,7 @@
+ M Porcupine/packages/agent/src/porcupine/subagent.ts
+ M Porcupine/packages/agent/test/porcupine-subagent.test.ts
+ M Porcupine/packages/coding-agent/docs/settings.md
+?? .worktrees/
+?? BugFinds.md
+?? wm-test-write
+65d8f689fead2fd0fdd2e05768135a65935df926

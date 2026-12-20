@@ -1,0 +1,26 @@
+[package]
+name = "porcupine-agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+porcupine-core.workspace = true
+porcupine-ai.workspace = true
+porcupine-auth.workspace = true
+porcupine-storage.workspace = true
+porcupine-tools.workspace = true
+porcupine-sandbox.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+tracing.workspace = true
+parking_lot.workspace = true
+futures-util.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

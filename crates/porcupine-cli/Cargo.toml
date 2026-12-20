@@ -1,0 +1,42 @@
+[package]
+name = "porcupine-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "porcupine"
+path = "src/main.rs"
+
+[[bin]]
+name = "porcupine-rs"
+path = "src/main.rs"
+
+[dependencies]
+porcupine-core.workspace = true
+porcupine-ai.workspace = true
+porcupine-auth.workspace = true
+porcupine-storage.workspace = true
+porcupine-tools.workspace = true
+porcupine-sandbox.workspace = true
+porcupine-agent.workspace = true
+porcupine-tui.workspace = true
+porcupine-server.workspace = true
+clap.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+async-trait.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+ratatui.workspace = true
+crossterm.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+reqwest.workspace = true
+futures-util.workspace = true
+tokio-tungstenite = "0.26"
+
+[dev-dependencies]
+tempfile.workspace = true

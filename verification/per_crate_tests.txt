@@ -1,0 +1,10 @@
+core passed=0 failed=0 src_loc=1777 tests_loc=0 build_rs_loc=0
+ai passed=167 failed=0 src_loc=7422 tests_loc=0 build_rs_loc=56
+auth passed=100 failed=0 src_loc=3632 tests_loc=0 build_rs_loc=0
+storage passed=45 failed=0 src_loc=2144 tests_loc=0 build_rs_loc=0
+tools passed=82 failed=0 src_loc=7243 tests_loc=0 build_rs_loc=0
+sandbox passed=74 failed=0 src_loc=3375 tests_loc=1298 build_rs_loc=0
+agent passed=29 failed=0 src_loc=2246 tests_loc=1459 build_rs_loc=0
+tui passed=74 failed=0 src_loc=3122 tests_loc=1663 build_rs_loc=0
+server passed=8 failed=0 src_loc=913 tests_loc=383 build_rs_loc=0
+cli passed=9 failed=0 src_loc=1078 tests_loc=233 build_rs_loc=0
