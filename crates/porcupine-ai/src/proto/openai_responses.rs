@@ -76,7 +76,8 @@ pub fn build_body(req: &CompletionRequest) -> Value {
     }
 
     if !req.tools.is_empty() {
-        let supports_strict = compat_bool(&req.model.compat, "supportsStrictMode", true);
+        let supports_strict =
+            !is_codex && compat_bool(&req.model.compat, "supportsStrictMode", true);
         let tools: Vec<Value> = req
             .tools
             .iter()
