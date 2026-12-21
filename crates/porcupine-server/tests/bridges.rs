@@ -294,12 +294,19 @@ fn expect_error(out: ToolOutput) -> String {
 }
 
 fn write_stub(dir: &std::path::Path, name: &str, script: &str) -> String {
+    use std::io::Write;
     use std::os::unix::fs::PermissionsExt;
     let path = dir.join(name);
-    std::fs::write(&path, script).unwrap();
-    let mut perms = std::fs::metadata(&path).unwrap().permissions();
-    perms.set_mode(0o755);
-    std::fs::set_permissions(&path, perms).unwrap();
+    let tmp = dir.join(format!(".{name}.tmp"));
+    {
+        let mut f = std::fs::File::create(&tmp).unwrap();
+        f.write_all(script.as_bytes()).unwrap();
+        f.sync_all().unwrap();
+        let mut perms = f.metadata().unwrap().permissions();
+        perms.set_mode(0o755);
+        f.set_permissions(perms).unwrap();
+    }
+    std::fs::rename(&tmp, &path).unwrap();
     path.display().to_string()
 }
 
@@ -1014,10 +1021,25 @@ async fn imessage_send_runs_the_injected_osascript() {
     let manager = BridgeManager::from_config(&cfg);
     assert!(manager.get("imessage").unwrap().is_configured());
 
-    let ack = manager
-        .send("imessage", "+15551234567", "hello \"imessage\"")
-        .await
-        .unwrap();
+    // Linux CI can transiently return ETXTBSY (os error 26) if a sibling test
+    // thread forks while the stub script inode was just closed.
+    let mut ack = None;
+    for attempt in 0..5 {
+        match manager
+            .send("imessage", "+15551234567", "hello \"imessage\"")
+            .await
+        {
+            Ok(v) => {
+                ack = Some(v);
+                break;
+            }
+            Err(e) if attempt < 4 && e.to_string().contains("Text file busy") => {
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+            Err(e) => panic!("unexpected imessage send error: {e}"),
+        }
+    }
+    let ack = ack.unwrap();
     assert_eq!(ack, "sent-ok");
     let recorded = std::fs::read_to_string(&log).unwrap();
     assert!(recorded.contains("-e"), "{recorded}");
