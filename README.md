@@ -25,6 +25,16 @@ Cold starts in **~5 ms**, renders at **120 FPS**, and ships as a single native b
 
 ## Install
 
+### Prebuilt Binary (macOS & Linux)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Abd0r/porcupineai/main/install.sh | sh
+```
+
+This downloads the latest release tarball (`aarch64-apple-darwin`, `x86_64-apple-darwin`, or `x86_64-unknown-linux-gnu`), verifies `SHA256SUMS.txt`, and installs `porcupine` into `~/.local/bin/porcupine`. You can also grab archives directly from [GitHub Releases](https://github.com/Abd0r/porcupineai/releases/latest).
+
+### Build from Source
+
 Requires Rust 1.85+ (`rustup`).
 
 ```bash
@@ -94,6 +104,10 @@ crates/
 ```
 
 ---
+
+## Documentation
+
+- [Docs Index](docs/README.md) · [Commands & Keybindings](docs/commands.md) · [MCP & Skills](docs/mcp-and-skills.md) · [Subagents & Safety](docs/subagents-and-safety.md)
 
 ## License
 
