@@ -50,7 +50,7 @@ clap = { version = "4", features = ["derive", "env"] }
 axum = { version = "0.8", features = ["ws", "macros"] }
 tower-http = { version = "0.6", features = ["fs", "cors"] }
 ratatui = "0.29"
-crossterm = "0.28"
+crossterm = "0.29"
 ignore = "0.4"
 regex = "1"
 walkdir = "2"
