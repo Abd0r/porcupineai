@@ -1331,7 +1331,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "porcupine-agent"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -1354,7 +1354,7 @@ dependencies = [
 
 [[package]]
 name = "porcupine-ai"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -1376,7 +1376,7 @@ dependencies = [
 
 [[package]]
 name = "porcupine-auth"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -1397,7 +1397,7 @@ dependencies = [
 
 [[package]]
 name = "porcupine-cli"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -1428,7 +1428,7 @@ dependencies = [
 
 [[package]]
 name = "porcupine-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -1443,7 +1443,7 @@ dependencies = [
 
 [[package]]
 name = "porcupine-sandbox"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "libc",
@@ -1456,7 +1456,7 @@ dependencies = [
 
 [[package]]
 name = "porcupine-server"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "axum",
@@ -1483,7 +1483,7 @@ dependencies = [
 
 [[package]]
 name = "porcupine-storage"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "chrono",
  "porcupine-core",
@@ -1499,7 +1499,7 @@ dependencies = [
 
 [[package]]
 name = "porcupine-tools"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -1526,7 +1526,7 @@ dependencies = [
 
 [[package]]
 name = "porcupine-tui"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "chrono",
  "crossterm",
