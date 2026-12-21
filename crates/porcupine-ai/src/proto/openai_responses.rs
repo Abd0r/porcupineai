@@ -55,8 +55,10 @@ pub fn build_body(req: &CompletionRequest) -> Value {
             json!(max_tokens.max(MIN_OUTPUT_TOKENS)),
         );
     }
-    if let Some(temp) = req.temperature {
-        body.insert("temperature".into(), json!(temp.round2()));
+    if !is_codex {
+        if let Some(temp) = req.temperature {
+            body.insert("temperature".into(), json!(temp.round2()));
+        }
     }
     if req.cache_breakpoints {
         if let Some(session) = req
@@ -110,7 +112,7 @@ pub fn build_body(req: &CompletionRequest) -> Value {
                 json!({"effort": effort, "summary": "auto"}),
             );
             body.insert("include".into(), json!(["reasoning.encrypted_content"]));
-        } else if !hint.off_disabled {
+        } else if !hint.off_disabled && !is_codex {
             body.insert("reasoning".into(), json!({"effort": "none"}));
         }
     }
