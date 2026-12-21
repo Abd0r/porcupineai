@@ -3,6 +3,17 @@
 All notable changes to Porcupine are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-21
+
+### Added
+- Exported 75 built-in `SKILL.md` skills (83 files across 18 categories) from `legacy-ts` into `skills/` with `skills/README.md` quick-install guide (#196).
+- Added `install.sh` one-line prebuilt binary installer with `SHA256SUMS.txt` verification and updated `README.md` install docs (#203).
+- Added concise `v0.2.x` documentation under `docs/` (`commands.md`, `mcp-and-skills.md`, `subagents-and-safety.md`) (#203).
+- Added community health files (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, issue/PR templates, `dependabot.yml`) (#195).
+
+### Fixed
+- Eliminated flaky Linux `ETXTBSY` (`Text file busy`) race in `bridges` integration test helper `write_stub` and iMessage send test (#203).
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
