@@ -533,16 +533,33 @@ impl AiProvider {
         let timeout = Duration::from_secs(self.config.timeout_secs.max(1));
         let mut attempt: u32 = 0;
         loop {
-            let mut builder = self
+            // Use `HeaderMap::insert` so headers from `plan.headers` override
+            // defaults instead of appending duplicates (e.g.
+            // `content-type: application/json, application/json`, which
+            // chatgpt.com/backend-api/codex/responses rejects with HTTP 400).
+            let mut header_map = reqwest::header::HeaderMap::new();
+            header_map.insert(
+                reqwest::header::ACCEPT,
+                reqwest::header::HeaderValue::from_static("text/event-stream"),
+            );
+            header_map.insert(
+                reqwest::header::CONTENT_TYPE,
+                reqwest::header::HeaderValue::from_static("application/json"),
+            );
+            for (name, value) in &plan.headers {
+                if let (Ok(hname), Ok(hval)) = (
+                    reqwest::header::HeaderName::from_bytes(name.as_bytes()),
+                    reqwest::header::HeaderValue::from_str(value),
+                ) {
+                    header_map.insert(hname, hval);
+                }
+            }
+            let builder = self
                 .client
                 .post(&plan.url)
                 .timeout(timeout)
-                .header("accept", "text/event-stream")
-                .header("content-type", "application/json")
+                .headers(header_map)
                 .body(body.clone());
-            for (name, value) in &plan.headers {
-                builder = builder.header(name, value);
-            }
             let result = builder.send().await;
             match result {
                 Ok(response) => {
