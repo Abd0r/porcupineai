@@ -128,6 +128,11 @@ pub fn render_markdown(text: &str, width: usize) -> Vec<Row> {
             render_fence(&fence, &body, width, &mut out);
             continue;
         }
+        if let Some((math_lines, next_i)) = try_parse_display_math(&lines, i) {
+            render_display_math(&math_lines, width, &mut out);
+            i = next_i;
+            continue;
+        }
         if let Some(level) = heading_level(lines[i]) {
             let content = lines[i].trim_start();
             let content = &content[level..];
@@ -359,6 +364,39 @@ fn parse_inline(line: &str, base: Style) -> Vec<Span> {
                 continue;
             }
         }
+        // Inline LaTeX math: `\(...\)`.
+        if c == '\\' && i + 1 < n && chars[i + 1] == '(' {
+            if let Some(end) = find_backslash_close(&chars, i + 2, ')') {
+                let expr: String = chars[i + 2..end].iter().collect();
+                flush(&mut out, &mut buf, base);
+                let rendered = crate::math::render_latex(&expr);
+                if !rendered.is_empty() {
+                    out.push(Span::new(rendered, math_style()));
+                }
+                i = end + 2;
+                continue;
+            }
+        }
+        // Inline LaTeX math: `$...$` (skip escaped `\$`, `$$`, and plain `$100` prices).
+        if c == '$'
+            && (i == 0 || chars[i - 1] != '\\')
+            && i + 1 < n
+            && chars[i + 1] != '$'
+            && !chars[i + 1].is_whitespace()
+        {
+            if let Some(end) = find_inline_dollar_close(&chars, i + 1) {
+                let expr: String = chars[i + 1..end].iter().collect();
+                if looks_like_inline_math(&expr) {
+                    flush(&mut out, &mut buf, base);
+                    let rendered = crate::math::render_latex(&expr);
+                    if !rendered.is_empty() {
+                        out.push(Span::new(rendered, math_style()));
+                    }
+                    i = end + 1;
+                    continue;
+                }
+            }
+        }
         // Bold: `**text**` (also `__text__`).
         if c == '*' || c == '_' {
             let double = i + 1 < n && chars[i + 1] == c;
@@ -415,6 +453,121 @@ fn merge_adjacent(spans: Vec<Span>) -> Vec<Span> {
 
 fn find_char(chars: &[char], from: usize, needle: char) -> Option<usize> {
     (from..chars.len()).find(|&i| chars[i] == needle)
+}
+
+fn math_style() -> Style {
+    theme::secondary()
+}
+
+fn find_backslash_close(chars: &[char], from: usize, close: char) -> Option<usize> {
+    let mut i = from;
+    while i + 1 < chars.len() {
+        if chars[i] == '\\' && chars[i + 1] == close {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+
+fn find_inline_dollar_close(chars: &[char], from: usize) -> Option<usize> {
+    let mut i = from;
+    while i < chars.len() {
+        if chars[i] == '\\' && i + 1 < chars.len() {
+            i += 2;
+            continue;
+        }
+        if chars[i] == '$' && (i == from || !chars[i - 1].is_whitespace()) {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+
+/// Avoid turning prose currency like `$100 and $200` into math.
+fn looks_like_inline_math(expr: &str) -> bool {
+    let trimmed = expr.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    if trimmed.contains('\\')
+        || trimmed.contains('^')
+        || trimmed.contains('_')
+        || trimmed.contains('{')
+        || trimmed.contains('=')
+        || trimmed.contains('<')
+        || trimmed.contains('>')
+    {
+        return true;
+    }
+    // Single-letter math variable like `$n$` or `$x$`
+    if trimmed.chars().count() == 1 && trimmed.chars().all(|c| c.is_ascii_alphabetic()) {
+        return true;
+    }
+    // Plain math expression without spaces and starting with letter/minus/paren
+    !trimmed.contains(' ')
+        && trimmed
+            .chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_alphabetic() || c == '-' || c == '(')
+}
+
+/// Parse display math blocks: `$$...$$` or `\[...\]` (single-line or multi-line).
+fn try_parse_display_math(lines: &[&str], start: usize) -> Option<(Vec<String>, usize)> {
+    let first = lines[start].trim();
+    let (open, close) = if first.starts_with("$$") {
+        ("$$", "$$")
+    } else if first.starts_with(r"\[") {
+        (r"\[", r"\]")
+    } else {
+        return None;
+    };
+
+    let after_open = &first[open.len()..];
+    if let Some(pos) = after_open.find(close) {
+        let inner = after_open[..pos].trim();
+        let out = if inner.is_empty() {
+            Vec::new()
+        } else {
+            vec![inner.to_string()]
+        };
+        return Some((out, start + 1));
+    }
+
+    let mut body: Vec<String> = Vec::new();
+    if !after_open.trim().is_empty() {
+        body.push(after_open.trim().to_string());
+    }
+    let mut i = start + 1;
+    while i < lines.len() {
+        let line = lines[i].trim();
+        if let Some(pos) = line.find(close) {
+            let before = line[..pos].trim();
+            if !before.is_empty() {
+                body.push(before.to_string());
+            }
+            return Some((body, i + 1));
+        }
+        if !line.is_empty() {
+            body.push(line.to_string());
+        }
+        i += 1;
+    }
+    Some((body, i))
+}
+
+fn render_display_math(math_lines: &[String], width: usize, out: &mut Vec<Row>) {
+    let style = math_style().add_modifier(Modifier::ITALIC);
+    let rail = theme::border();
+    for line in math_lines {
+        let rendered = crate::math::render_latex(line);
+        if rendered.is_empty() {
+            continue;
+        }
+        let spans = vec![Span::new(rendered, style)];
+        wrap_prefixed(&spans, "  │ ", rail, width, out);
+    }
 }
 
 /// Find the closing `**` / `__` starting at `from`.

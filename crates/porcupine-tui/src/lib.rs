@@ -19,6 +19,7 @@ pub mod images;
 pub mod keys;
 pub mod markdown;
 pub mod markdown_viewer;
+pub mod math;
 pub mod picker;
 pub mod selection;
 pub mod terminal;
