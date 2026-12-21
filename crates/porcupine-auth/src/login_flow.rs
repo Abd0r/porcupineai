@@ -49,6 +49,19 @@ use tokio::net::TcpListener;
 /// proxy cannot intercept the authorization code.
 pub const CALLBACK_HOST: &str = "127.0.0.1";
 
+/// Redirect URI host for a provider's authorize/token requests.
+///
+/// OpenAI Codex's registered OAuth client (`app_EMoamEEZ73f0CkXaXp7hrann`)
+/// requires the exact redirect URI `http://localhost:1455/auth/callback` and
+/// rejects `http://127.0.0.1:1455/auth/callback`. Other providers keep the
+/// IPv4 loopback literal.
+fn redirect_host_for(config: &OAuthProviderConfig) -> &'static str {
+    match config.provider.as_str() {
+        "openai-codex" => "localhost",
+        _ => CALLBACK_HOST,
+    }
+}
+
 /// Default overall timeout for an interactive login (browser or device).
 pub const DEFAULT_LOGIN_TIMEOUT: StdDuration = StdDuration::from_secs(600);
 
@@ -466,7 +479,8 @@ impl LoginFlow {
             .callback_path
             .clone()
             .unwrap_or_else(|| DEFAULT_CALLBACK_PATH.to_string());
-        let redirect_uri = format!("http://{CALLBACK_HOST}:{port}{path}");
+        let redirect_host = redirect_host_for(&config);
+        let redirect_uri = format!("http://{redirect_host}:{port}{path}");
 
         let client = Self::client_for(&config);
         let mut url = client.authorize_url(&redirect_uri, &pkce, &state);

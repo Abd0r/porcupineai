@@ -301,6 +301,30 @@ pub fn make_parser(request: &CompletionRequest) -> Box<dyn StreamParser> {
     }
 }
 
+/// Extract `chatgpt_account_id` from an OpenAI Codex OAuth JWT's
+/// `https://api.openai.com/auth` claim.
+fn extract_chatgpt_account_id(token: &str) -> Option<String> {
+    use base64::Engine as _;
+    let mut parts = token.split('.');
+    let _header = parts.next()?;
+    let payload_b64 = parts.next()?;
+    let _sig = parts.next()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    let decoded = base64::engine::general_purpose::URL_SAFE_NO_PAD
+        .decode(payload_b64)
+        .ok()?;
+    let payload: Value = serde_json::from_slice(&decoded).ok()?;
+    payload
+        .get("https://api.openai.com/auth")
+        .and_then(|c| c.get("chatgpt_account_id"))
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+}
+
 /// Request headers describing the protocol.
 pub fn protocol_headers(api: WireApi, api_key: &str) -> Vec<(String, String)> {
     match api {
@@ -441,6 +465,23 @@ impl AiProvider {
         }
 
         let mut headers = protocol_headers(request.model.api, &api_key);
+        if provider == "openai-codex" {
+            headers.push(("OpenAI-Beta".into(), "responses=experimental".into()));
+            headers.push(("accept".into(), "text/event-stream".into()));
+            headers.push(("originator".into(), "porcupine".into()));
+            if let Some(account_id) = extract_chatgpt_account_id(&api_key) {
+                headers.push(("chatgpt-account-id".into(), account_id));
+            }
+            if let Some(s) = request
+                .session_id
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                headers.push(("session-id".into(), s.to_string()));
+                headers.push(("x-client-request-id".into(), s.to_string()));
+            }
+        }
         // OpenCode attribution is mandatory.
         let request_session = request
             .session_id
@@ -492,16 +533,33 @@ impl AiProvider {
         let timeout = Duration::from_secs(self.config.timeout_secs.max(1));
         let mut attempt: u32 = 0;
         loop {
-            let mut builder = self
+            // Use `HeaderMap::insert` so headers from `plan.headers` override
+            // defaults instead of appending duplicates (e.g.
+            // `content-type: application/json, application/json`, which
+            // chatgpt.com/backend-api/codex/responses rejects with HTTP 400).
+            let mut header_map = reqwest::header::HeaderMap::new();
+            header_map.insert(
+                reqwest::header::ACCEPT,
+                reqwest::header::HeaderValue::from_static("text/event-stream"),
+            );
+            header_map.insert(
+                reqwest::header::CONTENT_TYPE,
+                reqwest::header::HeaderValue::from_static("application/json"),
+            );
+            for (name, value) in &plan.headers {
+                if let (Ok(hname), Ok(hval)) = (
+                    reqwest::header::HeaderName::from_bytes(name.as_bytes()),
+                    reqwest::header::HeaderValue::from_str(value),
+                ) {
+                    header_map.insert(hname, hval);
+                }
+            }
+            let builder = self
                 .client
                 .post(&plan.url)
                 .timeout(timeout)
-                .header("accept", "text/event-stream")
-                .header("content-type", "application/json")
+                .headers(header_map)
                 .body(body.clone());
-            for (name, value) in &plan.headers {
-                builder = builder.header(name, value);
-            }
             let result = builder.send().await;
             match result {
                 Ok(response) => {

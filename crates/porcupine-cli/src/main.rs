@@ -287,6 +287,17 @@ fn missing_credential_error(provider: &str) -> PorcupineError {
     ))
 }
 
+async fn missing_model_credential_notice(resolver: &CredentialResolver, provider: &str) -> String {
+    if provider.eq_ignore_ascii_case("openai")
+        && resolver.resolve("openai-codex").await.is_some()
+    {
+        return "openai-codex is logged in via ChatGPT OAuth — pick an `openai-codex/...` model (or set OPENAI_API_KEY / run `/login openai <key>` for `openai/...` models)".to_string();
+    }
+    format!(
+        "no credential for provider '{provider}'; use /login {provider} <key> or `porcupine-rs login {provider}`"
+    )
+}
+
 async fn resolve_model_and_key(
     cfg: &Config,
     catalog: &ModelCatalog,
@@ -1981,10 +1992,10 @@ async fn handle_slash(
                     .await
                     .is_none()
                 {
-                    app.push_notice(&format!(
-                        "no credential for provider '{}'; use /login {} <key> or `porcupine-rs login {}`",
-                        new_model.provider, new_model.provider, new_model.provider
-                    ));
+                    let notice =
+                        missing_model_credential_notice(&env.resolver, new_model.provider.as_str())
+                            .await;
+                    app.push_notice(&notice);
                     return None;
                 }
                 let provider_changed = new_model.provider != env.model.provider;
@@ -4776,10 +4787,12 @@ async fn run_tui(cli: &Cli) -> Result<()> {
                                         .await
                                         .is_none()
                                     {
-                                        app.push_notice(&format!(
-                                            "no credential for provider '{}'; use /login {} <key> or `porcupine-rs login {}`",
-                                            new_model.provider, new_model.provider, new_model.provider
-                                        ));
+                                        let notice = missing_model_credential_notice(
+                                            &env.resolver,
+                                            new_model.provider.as_str(),
+                                        )
+                                        .await;
+                                        app.push_notice(&notice);
                                     } else {
                                         let provider_changed =
                                             new_model.provider != env.model.provider;

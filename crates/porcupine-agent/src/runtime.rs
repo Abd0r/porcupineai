@@ -44,7 +44,7 @@ const DEFAULT_AUTO_COMPACT_MAX_TOKENS: u64 = 100_000;
 /// effective limit so the next 20–40 steps stay append-only with high KV cache hits.
 const COMPACT_HYSTERESIS_RATIO: f64 = 0.60;
 /// Timeout for the lightweight LLM checkpoint summarization call.
-const CHECKPOINT_SUMMARY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(25);
+const CHECKPOINT_SUMMARY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
 
 fn cap_tool_output(home_dir: &std::path::Path, call_id: &str, raw: &str) -> String {
     // Byte-length fast path: UTF-8 char count is always <= byte length.
@@ -1683,19 +1683,30 @@ impl AgentRuntime {
         older_messages: &[Message],
     ) -> Option<String> {
         let prompt = compaction::build_summarization_prompt(older_messages);
+        let thinking_level = if model.provider.as_str() == "openai-codex" {
+            ThinkingLevel::Low
+        } else {
+            ThinkingLevel::Off
+        };
         let req = CompletionRequest {
             model: model.clone(),
             system: Some(compaction::CHECKPOINT_SUMMARIZER_SYSTEM.to_string()),
             messages: vec![Message::user(prompt)],
             tools: Vec::new(),
             max_tokens: Some(2048),
-            temperature: Some(0.1),
-            thinking_level: ThinkingLevel::Off,
+            temperature: (!model.reasoning).then_some(0.1),
+            thinking_level,
             session_id: Some(self.state.session_id.clone()),
             cache_breakpoints: false,
         };
         let stream_fut = async {
-            let mut rx = self.state.provider.stream(req).await.ok()?;
+            let mut rx = match self.state.provider.stream(req).await {
+                Ok(rx) => rx,
+                Err(e) => {
+                    tracing::warn!(provider = model.provider.as_str(), model = %model.id, "checkpoint summarizer stream error: {e}");
+                    return None;
+                }
+            };
             let mut out = String::new();
             while let Some(ev) = rx.recv().await {
                 match ev {
@@ -1714,7 +1725,10 @@ impl AgentRuntime {
                         );
                         self.state.record_aux_usage(&delta, model);
                     }
-                    StreamEvent::Error { .. } => return None,
+                    StreamEvent::Error { message, .. } => {
+                        tracing::warn!(provider = model.provider.as_str(), model = %model.id, "checkpoint summarizer error: {message}");
+                        return None;
+                    }
                     StreamEvent::Done { .. } => break,
                     _ => {}
                 }
@@ -1724,7 +1738,16 @@ impl AgentRuntime {
         };
         match tokio::time::timeout(CHECKPOINT_SUMMARY_TIMEOUT, stream_fut).await {
             Ok(Some(text)) => Some(text),
-            _ => None,
+            Ok(None) => None,
+            Err(_) => {
+                tracing::warn!(
+                    provider = model.provider.as_str(),
+                    model = %model.id,
+                    timeout_secs = CHECKPOINT_SUMMARY_TIMEOUT.as_secs(),
+                    "checkpoint summarizer timed out"
+                );
+                None
+            }
         }
     }
 

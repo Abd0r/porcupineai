@@ -34,16 +34,31 @@ pub fn build_body(req: &CompletionRequest) -> Value {
             false
         )),
     );
+    let is_codex = req.model.provider.as_str() == "openai-codex";
     body.insert("input".into(), Value::Array(convert_input(req)));
 
-    if let Some(max_tokens) = req.max_tokens.filter(|t| *t > 0) {
+    if is_codex {
+        let instructions = req
+            .system
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("You are a helpful assistant.");
+        body.insert("instructions".into(), Value::String(instructions.to_string()));
+        body.insert("text".into(), json!({"verbosity": "low"}));
+        body.insert("include".into(), json!(["reasoning.encrypted_content"]));
+        body.insert("tool_choice".into(), json!("auto"));
+        body.insert("parallel_tool_calls".into(), json!(true));
+    } else if let Some(max_tokens) = req.max_tokens.filter(|t| *t > 0) {
         body.insert(
             "max_output_tokens".into(),
             json!(max_tokens.max(MIN_OUTPUT_TOKENS)),
         );
     }
-    if let Some(temp) = req.temperature {
-        body.insert("temperature".into(), json!(temp.round2()));
+    if !is_codex {
+        if let Some(temp) = req.temperature {
+            body.insert("temperature".into(), json!(temp.round2()));
+        }
     }
     if req.cache_breakpoints {
         if let Some(session) = req
@@ -63,7 +78,8 @@ pub fn build_body(req: &CompletionRequest) -> Value {
     }
 
     if !req.tools.is_empty() {
-        let supports_strict = compat_bool(&req.model.compat, "supportsStrictMode", true);
+        let supports_strict =
+            !is_codex && compat_bool(&req.model.compat, "supportsStrictMode", true);
         let tools: Vec<Value> = req
             .tools
             .iter()
@@ -96,7 +112,7 @@ pub fn build_body(req: &CompletionRequest) -> Value {
                 json!({"effort": effort, "summary": "auto"}),
             );
             body.insert("include".into(), json!(["reasoning.encrypted_content"]));
-        } else if !hint.off_disabled {
+        } else if !hint.off_disabled && !is_codex {
             body.insert("reasoning".into(), json!({"effort": "none"}));
         }
     }
@@ -108,15 +124,18 @@ fn convert_input(req: &CompletionRequest) -> Vec<Value> {
     let mut items: Vec<Value> = Vec::new();
     // `supportsDeveloperRole` defaults to `true` for the Responses API
     // (`OpenAIResponsesCompat` in `packages/ai/src/types.ts`).
+    let is_codex = req.model.provider.as_str() == "openai-codex";
     let developer_role = supports_developer_role(&req.model.compat, true);
 
-    if let Some(system) = req.system.as_ref().filter(|s| !s.trim().is_empty()) {
-        let role = if req.model.reasoning && developer_role {
-            "developer"
-        } else {
-            "system"
-        };
-        items.push(json!({"role": role, "content": system}));
+    if !is_codex {
+        if let Some(system) = req.system.as_ref().filter(|s| !s.trim().is_empty()) {
+            let role = if req.model.reasoning && developer_role {
+                "developer"
+            } else {
+                "system"
+            };
+            items.push(json!({"role": role, "content": system}));
+        }
     }
 
     for msg in &req.messages {
@@ -124,7 +143,14 @@ fn convert_input(req: &CompletionRequest) -> Vec<Value> {
             Role::System => {
                 let text = msg.text();
                 if !text.trim().is_empty() {
-                    items.push(json!({"role": "system", "content": text}));
+                    if is_codex {
+                        items.push(json!({
+                            "role": "user",
+                            "content": [{"type": "input_text", "text": text}],
+                        }));
+                    } else {
+                        items.push(json!({"role": "system", "content": text}));
+                    }
                 }
             }
             Role::User => {
