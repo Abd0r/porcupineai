@@ -378,19 +378,22 @@ fn parse_inline(line: &str, base: Style) -> Vec<Span> {
             }
         }
         // Inline LaTeX math: `$...$` (skip escaped `\$`, `$$`, and plain `$100` prices).
-        if c == '$' && (i == 0 || chars[i - 1] != '\\') && !(i + 1 < n && chars[i + 1] == '$') {
-            if i + 1 < n && !chars[i + 1].is_whitespace() {
-                if let Some(end) = find_inline_dollar_close(&chars, i + 1) {
-                    let expr: String = chars[i + 1..end].iter().collect();
-                    if looks_like_inline_math(&expr) {
-                        flush(&mut out, &mut buf, base);
-                        let rendered = crate::math::render_latex(&expr);
-                        if !rendered.is_empty() {
-                            out.push(Span::new(rendered, math_style()));
-                        }
-                        i = end + 1;
-                        continue;
+        if c == '$'
+            && (i == 0 || chars[i - 1] != '\\')
+            && i + 1 < n
+            && chars[i + 1] != '$'
+            && !chars[i + 1].is_whitespace()
+        {
+            if let Some(end) = find_inline_dollar_close(&chars, i + 1) {
+                let expr: String = chars[i + 1..end].iter().collect();
+                if looks_like_inline_math(&expr) {
+                    flush(&mut out, &mut buf, base);
+                    let rendered = crate::math::render_latex(&expr);
+                    if !rendered.is_empty() {
+                        out.push(Span::new(rendered, math_style()));
                     }
+                    i = end + 1;
+                    continue;
                 }
             }
         }
