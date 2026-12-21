@@ -1694,7 +1694,7 @@ impl AgentRuntime {
             messages: vec![Message::user(prompt)],
             tools: Vec::new(),
             max_tokens: Some(2048),
-            temperature: Some(0.1),
+            temperature: (!model.reasoning).then_some(0.1),
             thinking_level,
             session_id: Some(self.state.session_id.clone()),
             cache_breakpoints: false,
