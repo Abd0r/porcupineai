@@ -24,7 +24,7 @@ chrono.workspace = true
 tracing.workspace = true
 async-trait.workspace = true
 reqwest.workspace = true
-tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }
+tokio-tungstenite = { version = "0.29", features = ["rustls-tls-webpki-roots"] }
 
 [dev-dependencies]
 tempfile.workspace = true

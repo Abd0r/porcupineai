@@ -36,7 +36,7 @@ chrono.workspace = true
 uuid.workspace = true
 reqwest.workspace = true
 futures-util.workspace = true
-tokio-tungstenite = "0.26"
+tokio-tungstenite = "0.29"
 
 [dev-dependencies]
 tempfile.workspace = true
