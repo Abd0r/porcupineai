@@ -838,8 +838,13 @@ fresh context window.\n\
 Rules:\n\
 - Work the task to completion with real tool calls. Do not stub, mock or invent results.\n\
 - Verify your work before reporting it (run the tests, read the files back, check the output).\n\
-- Your final message is the only thing the parent sees: state the outcome, the concrete \
-evidence (paths, commands, output excerpts) and anything you could not do.\n\
+- Before stopping (whether completed, blocked, or failed), always send a clear handoff report \
+to `@parent` via `send_to_subagent` AND repeat it as your final message:\n\
+  - **Outcome:** done / blocked / failed (one-line summary)\n\
+  - **What you did:** exact file paths changed, inspected, or key findings\n\
+  - **Verification:** exact commands/tests run and their results\n\
+  - **Remaining / blockers:** anything unfinished, uncertain, or needing `@parent`'s decision\n\
+- Never stop silently or finish with a vague message like \"Done.\".\n\
 - If you are genuinely blocked on an ambiguity or design choice, call `ask_question` to ask the \
 main orchestrator agent (not the user).\n\
 - You can coordinate directly with peer subagents (`@atlas`, `@nova`, etc.) or `@parent` via \
@@ -1118,6 +1123,11 @@ never use it to fake or shortcut work you should do yourself."
 
         let bg_id = info.id.clone();
         let bg_name = info.name.clone();
+        let bg_task = args
+            .get("task")
+            .and_then(|v| v.as_str())
+            .map(|s| truncate_chars(s.trim(), 160))
+            .unwrap_or_else(|| "(subagent task)".to_string());
         let bg_parent_state = self.inner.state.clone();
 
         // Subagents run independently of Main Agent cancellation — cancelling
@@ -1129,13 +1139,23 @@ never use it to fake or shortcut work you should do yourself."
                     Ok(o) => o,
                     Err(e) => ToolOutput::error(format!("subagent task failed: {e}")),
                 };
-                let preview = truncate_chars(&output.content, 1_200);
+                let status = if output.is_error {
+                    "error"
+                } else {
+                    "completed"
+                };
+                let summary_raw = output.content.trim();
+                let summary = if summary_raw.is_empty() {
+                    "(no summary text returned by subagent)".to_string()
+                } else {
+                    truncate_chars(summary_raw, 3_500)
+                };
                 let note = format!(
-                    "[background subagent @{} ({}) finished]\n{}",
-                    bg_name, bg_id, preview
+                    "[subagent @{} ({}) — {}]\nTask: {}\nSummary:\n{}",
+                    bg_name, bg_id, status, bg_task, summary
                 );
                 let mut q = bg_parent_state.follow_ups.lock();
-                if q.len() < 16 {
+                if q.len() < 64 {
                     q.push_back(note);
                 }
             });
