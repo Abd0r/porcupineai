@@ -565,6 +565,26 @@ fn write_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
+fn is_codex_mirrorable_model(id: &str) -> bool {
+    let lower = id.to_ascii_lowercase();
+    const SKIP: &[&str] = &[
+        "healthcare",
+        "embedding",
+        "whisper",
+        "tts",
+        "dall-e",
+        "moderation",
+        "image",
+        "audio",
+        "realtime",
+        "transcribe",
+        "sora",
+        "babbage",
+        "davinci",
+    ];
+    !SKIP.iter().any(|needle| lower.contains(needle))
+}
+
 /// Project one models.dev payload onto crate catalog documents.
 ///
 /// Grouped by `(provider, wire-api)` so each output file is
@@ -742,6 +762,33 @@ fn normalize_models_dev(
                 .entry((provider_id.clone(), api.as_str().to_string()))
                 .or_default()
                 .insert(id, model);
+        }
+    }
+
+    // models.dev only publishes a single `openai` key (no `openai-codex` key),
+    // so ChatGPT OAuth users would otherwise stay frozen on the embedded list.
+    // Mirror general chat/reasoning OpenAI models into `openai-codex` using the
+    // Codex Responses wire API and ChatGPT backend URL.
+    let codex_key = ("openai-codex".to_string(), "openai-codex-responses".to_string());
+    if !grouped.contains_key(&codex_key) {
+        let mut codex_models: BTreeMap<String, serde_json::Value> = BTreeMap::new();
+        for ((provider, _), models) in &grouped {
+            if provider != "openai" {
+                continue;
+            }
+            for (id, model) in models {
+                if !is_codex_mirrorable_model(id) {
+                    continue;
+                }
+                let mut cloned = model.clone();
+                cloned["api"] = serde_json::json!("openai-codex-responses");
+                cloned["provider"] = serde_json::json!("openai-codex");
+                cloned["baseUrl"] = serde_json::json!("https://chatgpt.com/backend-api");
+                codex_models.insert(id.clone(), cloned);
+            }
+        }
+        if !codex_models.is_empty() {
+            grouped.insert(codex_key, codex_models);
         }
     }
 
