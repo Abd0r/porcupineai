@@ -838,8 +838,13 @@ fresh context window.\n\
 Rules:\n\
 - Work the task to completion with real tool calls. Do not stub, mock or invent results.\n\
 - Verify your work before reporting it (run the tests, read the files back, check the output).\n\
-- Your final message is the only thing the parent sees: state the outcome, the concrete \
-evidence (paths, commands, output excerpts) and anything you could not do.\n\
+- Before stopping (whether completed, blocked, or failed), always send a clear handoff report \
+to `@parent` via `send_to_subagent` AND repeat it as your final message:\n\
+  - **Outcome:** done / blocked / failed (one-line summary)\n\
+  - **What you did:** exact file paths changed, inspected, or key findings\n\
+  - **Verification:** exact commands/tests run and their results\n\
+  - **Remaining / blockers:** anything unfinished, uncertain, or needing `@parent`'s decision\n\
+- Never stop silently or finish with a vague message like \"Done.\".\n\
 - If you are genuinely blocked on an ambiguity or design choice, call `ask_question` to ask the \
 main orchestrator agent (not the user).\n\
 - You can coordinate directly with peer subagents (`@atlas`, `@nova`, etc.) or `@parent` via \
