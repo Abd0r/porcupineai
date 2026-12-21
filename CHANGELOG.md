@@ -3,6 +3,20 @@
 All notable changes to Porcupine are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.2.2] - 2026-12-21
+
+### Added
+- Native dependency-free LaTeX → Unicode math rendering in the TUI (`$...$`, `\(...\)`, `$$...$$`, `\[...\]`), supporting Greek letters, operators, relations, blackboard bold, fractions, roots, accents, and superscripts/subscripts while leaving currency prices and code blocks untouched (#206).
+- Concise 3-tier context compaction & prompt caching guide (`docs/compaction.md`) linked from `docs/README.md` (#207).
+
+### Fixed
+- OpenAI Codex (`openai-codex`) OAuth now sends the exact registered `http://localhost:1455/auth/callback` redirect URI while keeping the callback listener bound to `127.0.0.1` (#205).
+- Mirrored eligible `openai` models from `models.dev` into `openai-codex` during live catalog refresh (exposing `gpt-6.3-astra` and newer models for ChatGPT OAuth users) (#205).
+- Clarified the `/model openai/...` notice when logged in via ChatGPT OAuth to point directly to `openai-codex/...` (#205).
+- Deduplicated outgoing HTTP request headers with `HeaderMap::insert` to eliminate `HTTP 400 Unsupported content type` from duplicate `content-type: application/json, application/json` headers (#205).
+- Added required OpenAI Codex `instructions`, body fields (`text`, `include`, `tool_choice`, `parallel_tool_calls`), and headers (`OpenAI-Beta`, `chatgpt-account-id`, `originator`, `accept`, `session-id`, `x-client-request-id`), and omitted `strict: true`, `temperature`, `max_output_tokens`, and `reasoning: { effort: "none" }` (#205).
+- Hardened checkpoint compaction: omitted `temperature` on reasoning models across all providers, used `ThinkingLevel::Low` for `openai-codex`, raised timeout to `60s`, and logged summarizer failures via `tracing::warn!` (#205).
+
 ## [0.2.1] - 2026-12-21
 
 ### Added
